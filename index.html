@@ -435,7 +435,7 @@ function evOr(ev,ms){return new Promise(r=>{let done=false;const h=()=>{if(!done
 async function seek(t){const p=evOr('seeked',4000);vid.currentTime=t;await p;if(vid.readyState<2)await evOr('canplay',2000)}
 
 /* ---------- reference point, calibration, manual joints ---------- */
-let c3Mode=false,m3on=false,T0=0,dualF=null,dualR=null,raw=null,vinfo=null,cal=null,calPts=[],calMode=false,refUser=null,edits={},edMode=false,edIdx=0,edDrag=null,jmMan=false;
+let c3Mode=false,m3on=false,T0=0,dualF=null,dualR=null,raw=null,idleCut=0,vinfo=null,cal=null,calPts=[],calMode=false,refUser=null,edits={},edMode=false,edIdx=0,edDrag=null,jmMan=false;
 const JOINTS=[0,11,12,13,14,15,16,23,24,25,26,27,28,29,30,31,32];
 const PR=10;
 function cvPt(e){const r=cv.getBoundingClientRect(),s=Math.min(r.width/cv.width,r.height/cv.height),ox=(r.width-cv.width*s)/2,oy=(r.height-cv.height*s)/2;
@@ -531,6 +531,32 @@ const edEnd=e=>{ptrs.delete(e.pointerId);
   if(calMode&&tap&&ptrs.size===0){const p=cvPt(e);if(calMan()){if(calPts.length>=2)calPts=[];calPts.push({x:p.x,y:p.y})}else refUser={x:p.x,y:p.y};calUpd()}
   if(ptrs.size<2)pinch=null;if(ptrs.size===0){pan=null;tap=null;if(edDrag!=null){edDrag=null;edInfo()}}};
 cv.addEventListener('pointerup',edEnd);cv.addEventListener('pointercancel',edEnd);
+
+// Side view: drop frames at the start/end of the clip where the "body" does not walk: a person standing still,
+// or a chair/object taken for a body after the walker left the frame. Uses the leg movement (ankle separation
+// relative to body size), so a camera that pans with the walker does not matter. Gross jumps of the hip position
+// (detector switching to another object) split the clip and the longest walking part is kept.
+function trimIdle(F,front){
+  if(front||F.length<20)return{F,cut:0};
+  const fps=Math.max(1,Math.round((F.length-1)/Math.max(.01,F[F.length-1].t-F[0].t)));
+  const hx=f=>(f.lm[23].x+f.lm[24].x)/2,hy=f=>(f.lm[23].y+f.lm[24].y)/2;
+  // 1) split at jumps
+  let segs=[[0]];for(let i=1;i<F.length;i++){const a=F[i-1],b=F[i],sz=Math.max(.05,Math.abs(((a.lm[27].y+a.lm[28].y)/2)-((a.lm[11].y+a.lm[12].y)/2)));
+    if(b.t-a.t>.5||Math.hypot(hx(b)-hx(a),hy(b)-hy(a))>.6*sz)segs.push([i]);else segs[segs.length-1].push(i)}
+  // 2) leg movement per frame: SD of ankle separation / trunk-leg length over +-0.5 s
+  const sep=F.map(f=>{const sz=Math.max(.05,Math.abs(((f.lm[27].y+f.lm[28].y)/2)-((f.lm[11].y+f.lm[12].y)/2)));return(f.lm[27].x-f.lm[28].x)/sz});
+  const h=Math.max(2,Math.round(fps*.5)),mv=sep.map((_,i)=>{const w=sep.slice(Math.max(0,i-h),i+h+1),m=w.reduce((x,y)=>x+y,0)/w.length;return Math.sqrt(w.reduce((x,y)=>x+(y-m)**2,0)/w.length)});
+  const med=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[b.length>>1]:0};
+  const ref=med(mv.filter(v=>v>0).sort((a,b)=>b-a).slice(0,Math.max(1,Math.round(F.length/2))));
+  const thr=.2*ref;
+  let best=null;
+  for(const sg of segs){let a=0,b=sg.length-1;while(a<=b&&mv[sg[a]]<thr)a++;while(b>=a&&mv[sg[b]]<thr)b--;
+    // give back the frames within the half-window, they belong to the first/last step
+    if(a>0)a=Math.max(0,a-h);if(b<sg.length-1)b=Math.min(sg.length-1,b+h);
+    const keep=a<=b?sg.slice(a,b+1):[];if(!best||keep.length>best.length)best=keep}
+  if(!best||best.length<fps*3||best.length>=F.length-Math.round(fps*.4))return{F,cut:0};
+  return{F:best.map(i=>F[i]),cut:F.length-best.length,fps};
+}
 async function finish(){
   const {W,H,dur}=vinfo;
   if(jmMan)await editor();
@@ -540,8 +566,8 @@ async function finish(){
   if(hcm>=90&&hcm<=220)toHeight(A,hcm);else if(!eng.metric)toMeters(A);
   let c=null;if(cal){const px=Math.hypot((cal.pts[1].x-cal.pts[0].x)*W,(cal.pts[1].y-cal.pts[0].y)*H);if(px>5)c={k:cal.cm/100/px,cm:cal.cm}}
   res=analyze(A,$('viewSel').value,W,H,dur,hcm,c);res.calib=c;res.stab=st.on;res.E=E;res.nEdits=Object.keys(edits).length;
-  render(res);
-  say(_L('خلص التحليل'));
+  res.idleCut=idleCut;render(res);
+  say(_L('خلص التحليل')+(idleCut?_L('. شِلت ')+fmt(idleCut,1)+_L(' ثانية من أول أو آخر الفيديو ماكانش فيها مشي (وقوف، أو حاجة في الكادر اتحسبت جسم غلط)'):''));
   $('play').hidden=false;$('reEdit').hidden=false;
   if(sampleFn){$('aiBox').hidden=false;$('aiOut').textContent='';$('aiAsk').hidden=true;$('aiGo').textContent=_L('حلّل مع Claude');chat=[]}
   await seek(T0);draw(nearest(0));
@@ -593,6 +619,7 @@ async function run(file,opt){
     }
     bar.style.display='none';
     if(frames.length<FPS*3){say(frames.length>FPS*.5?_L('الجسم باين واضح ')+fmt(frames.length/FPS,1)+_L(' ثانية بس، والأداة محتاجة 3 ثواني على الأقل (حوالي 4 خطوات أو أكتر). صوّر مشية أطول جوّه الكادر'):_L('مالقيتش جسم واضح في الفيديو. اتأكد إنك لوحدك في الكادر وجسمك كله باين والإضاءة كويسة'));return}
+    {const tr=trimIdle(frames,front0);if(tr.cut){frames=tr.F;idleCut=tr.cut/(tr.fps||FPS)}else idleCut=0}
     raw=frames;vinfo={W,H,dur};
     out=await finish();
   }catch(e){console.error(e);$('bar').style.display='none';say(_L('حصلت مشكلة وأنا بحلل الفيديو'),e)}
