@@ -1631,7 +1631,7 @@ function patHTML(P,front){
     return'<div class="pt"><p class="ptn"><b>'+d.ar+'</b> <bdi dir="ltr">('+d.en+')</bdi> <span class="flag '+(p.level==='high'?'warn':'mid')+'">'+(p.level==='high'?_L('مرجّح'):_L('محتمل'))+'</span> <span class="flag mid">'+sw(p.side)+'</span></p>'
     +'<p class="note" style="margin-top:4px">'+d.look+'</p>'
     +_L('<p class="pth">ليه الأداة شايفة كده:</p><ul>')+p.ev.map(e=>'<li>'+e+'</li>').join('')+'</ul>'
-    +(p.com?_L('<p class="pth">حركة مركز الثقل:</p><ul>')+p.com.map(e=>'<li>'+e+'</li>').join('')+'</ul>':'')+(p.unk.length?_L('<p class="note">محتاج تصوير ')+(front?_L('من الجنب'):_L('من قدّام'))+_L(' عشان نتأكد من: ')+p.unk.join(_L('، '))+'.</p>':'')
+    +(p.com&&XT()?_L('<p class="pth">حركة مركز الثقل:</p><ul>')+p.com.map(e=>'<li>'+e+'</li>').join('')+'</ul>'+vsBadge('nt'):'')+(p.unk.length?_L('<p class="note">محتاج تصوير ')+(front?_L('من الجنب'):_L('من قدّام'))+_L(' عشان نتأكد من: ')+p.unk.join(_L('، '))+'.</p>':'')
     +_L('<p class="pth">أهم الأسباب اللي ممكن تعمل المشية دي:</p><ul>')+d.causes.map(c=>'<li>'+c+'</li>').join('')+'</ul>'
     +(p.id==='visual'?(VI()?viEx():_L('<p><button type="button" class="btn" onclick="document.getElementById(\'vi\').checked=true;document.getElementById(\'vi\').dispatchEvent(new Event(\'change\'))">أيوه، الشخص كفيف أو ضعيف نظر: طلّع التمارين</button></p>')):d.ex?_L('<p class="pth">تمارين مقترحة لتحسين المشية (لو السبب ضعف عضلات):</p><ul>')+d.ex.map(c=>'<li>'+c+'</li>').join('')+'</ul><p class="note">'+EXNOTE+'</p>':'')+_L('<p class="note">المراجع: ')+d.refs.map(r=>'<a href="#refs" class="ref">['+r+']</a>').join(' ')+'</p></div>'}).join('')
     +farNote(P)+_L('<p class="note"><b>مهم:</b> ده تعرّف على شكل الحركة من فيديو، مش تشخيص. نفس النمط ممكن يجي من أسباب كتير، والتأكيد بيكون بالكشف عند دكتور علاج طبيعي أو عظام أو مخ وأعصاب.</p></div>');
@@ -1644,7 +1644,7 @@ function patPlain(P){
   if(P.insufficient)return _L('نمط المشية: خطوات مش كفاية للحكم');
   const fp=P.far?_L('\n  الرجل البعيدة عن الكاميرا (')+(P.far==='r'?_L('اليمين'):_L('الشمال'))+_L(') ما اتحكمش عليها في الزوايا [GPJ]'):'';
   if(!P.list.length)return _L('نمط المشية: مفيش علامات واضحة لمشية مرضية')+fp;
-  return P.list.map(p=>{const d=PAT[p.id];return _L('نمط مشية ')+(p.level==='high'?_L('مرجّح'):_L('محتمل'))+': '+d.ar+' ('+d.en+_L(')، ')+(p.side==='b'?_L('الجنبين'):p.side==='r'?_L('اليمين'):_L('الشمال'))+_L('\n  العلامات: ')+p.ev.join(_L('؛ '))+(p.com?_L('\n  حركة مركز الثقل: ')+p.com.join(_L('؛ ')):'')+_L('\n  أسباب شائعة: ')+d.causes.join(_L('، '))+' ['+d.refs.join(', ')+']'+(d.ex&&p.id!=='visual'?_L('\n  تمارين مقترحة لو السبب ضعف: ')+d.ex.join(_L('؛ ')):'')}).join('\n')+fp;
+  return P.list.map(p=>{const d=PAT[p.id];return _L('نمط مشية ')+(p.level==='high'?_L('مرجّح'):_L('محتمل'))+': '+d.ar+' ('+d.en+_L(')، ')+(p.side==='b'?_L('الجنبين'):p.side==='r'?_L('اليمين'):_L('الشمال'))+_L('\n  العلامات: ')+p.ev.join(_L('؛ '))+(p.com&&XT()?_L('\n  حركة مركز الثقل: ')+p.com.join(_L('؛ '))+' ('+_L('لم يُختبر صدقه بعد')+')':'')+_L('\n  أسباب شائعة: ')+d.causes.join(_L('، '))+' ['+d.refs.join(', ')+']'+(d.ex&&p.id!=='visual'?_L('\n  تمارين مقترحة لو السبب ضعف: ')+d.ex.join(_L('؛ ')):'')}).join('\n')+fp;
 }
 
 function render(R){VS='ok';
@@ -1778,35 +1778,43 @@ function curveSvg(R,j){const W=300,H=150,p={l:28,r:6,t:8,b:18},w=WIN[j],cs=['r',
   if(R.curve.r&&R.curve.r[j])g+='<path d="'+path(shift(R.curve.r[j]))+'" fill="none" stroke="'+css('--blue')+'" stroke-width="2.2"/>';
   if(R.curve.l&&R.curve.l[j])g+='<path d="'+path(shift(R.curve.l[j]))+'" fill="none" stroke="'+css('--org')+'" stroke-width="2.2"/>';
   return'<svg viewBox="0 0 '+W+' '+H+_L('" style="width:100%;height:auto;display:block" role="img" aria-label="منحنى ')+j+'">'+g+'</svg>'}
-function curveCard(R){if(!R.curve)return null;const JN={hip:_L('الفخذ (Hip)'),knee:_L('الركبة (Knee)'),ankle:_L('الكاحل (Ankle)')},S={r:_L('يمين'),l:_L('شمال')},lines=[];
+function curveCard(R0){if(!R0.curve)return null;
+  // 2D side view: only the near-leg hip/knee curve SHAPE was validated [GPJ]; far leg, ankle and key-point values are optional
+  const lim=R0.view==='side'&&!XT(),xw=R0.view==='side'&&XT(),hk=c=>c?{hip:c.hip,knee:c.knee}:c;
+  const R=lim?{...R0,curve:R0.near?{[R0.near]:hk(R0.curve[R0.near])}:{r:hk(R0.curve.r),l:hk(R0.curve.l)}}:R0;
+  const JS=lim?['hip','knee']:['hip','knee','ankle'];
+  const JN={hip:_L('الفخذ (Hip)'),knee:_L('الركبة (Knee)'),ankle:_L('الكاحل (Ankle)')},S={r:_L('يمين'),l:_L('شمال')},lines=[];
   const K={r:cKeys(R.curve.r,R.cadence),l:cKeys(R.curve.l,R.cadence)};
   const zt=z=>isNaN(z)?'':(Math.abs(z)<=1?_L('ضمن المعدّل'):Math.abs(z)<=2?_L('على الحد'):_L('بعيد بوضوح'));
-  let rows='';const labs=[...new Set(['r','l'].flatMap(s=>K[s]?K[s].o.map(x=>x.lab):[]))];
+  let rows='';const labs=lim?[]:[...new Set(['r','l'].flatMap(s=>K[s]?K[s].o.map(x=>x.lab):[]))];
   for(const lab of labs){const g=s=>K[s]&&K[s].o.find(x=>x.lab===lab),a=g('r')||g('l');
     const cell=x=>x?dg(x.v)+(isNaN(x.z)?'':' <small>('+zt(x.z)+')</small>'):'—';
     const ref=a.rec?_L('المفروض مايقلّش عن صفر'):a.rom?_L('حوالي ')+dg(a.m)+_L(' (الشكل بس)'):'<bdi dir="ltr">'+fmt(a.m,0)+'° ± '+fmt(a.s,0)+'</bdi>'+(a.adj?_L(' لإيقاعك'):'');
     rows+='<tr><td>'+lab+'</td><td>'+cell(g('r'))+'</td><td>'+cell(g('l'))+'</td><td>'+ref+'</td></tr>';
-    lines.push(lab+_L(': يمين ')+(g('r')?dg(g('r').v):'—')+_L('، شمال ')+(g('l')?dg(g('l').v):'—')+_L(' (الطبيعي ')+(a.rec?_L('مايقلّش عن صفر'):a.rom?_L('حوالي ')+dg(a.m):fmt(a.m,0)+'±'+fmt(a.s,0)+'°')+' [WI87])')}
+    lines.push(lab+_L(': يمين ')+(g('r')?dg(g('r').v):'—')+_L('، شمال ')+(g('l')?dg(g('l').v):'—')+_L(' (الطبيعي ')+(a.rec?_L('مايقلّش عن صفر'):a.rom?_L('حوالي ')+dg(a.m):fmt(a.m,0)+'±'+fmt(a.s,0)+'°')+' [WI87])'+(xw?' ('+_L('اتختبر: دقته ضعيفة')+')':''))}
   const rr=j=>['r','l'].map(s=>K[s]&&!isNaN(K[s].r[j])?S[s]+' '+fmt(K[s].r[j],2):'').filter(Boolean).join(_L('، '));
-  const shape=['hip','knee','ankle'].map(j=>JN[j]+': '+(rr(j)||'—')).join(' • ');
+  const shape=JS.map(j=>JN[j]+': '+(rr(j)||'—')).join(' • ');
   const ob=j=>['r','l'].map(s=>K[s]&&!isNaN(K[s].out[j])?S[s]+' '+fmt(K[s].out[j])+'%':'').filter(Boolean).join(_L('، '));
   const band=_L('نسبة الدورة اللي المنحنى فيها برّه حدود الطبيعي (± 2 انحراف معياري): الفخذ ')+(ob('hip')||'—')+_L(' • الركبة ')+(ob('knee')||'—');
-  lines.push(band+_L(' [WI87، BN19]'));
+  if(!lim)lines.push(band+_L(' [WI87، BN19]')+(xw?' ('+_L('اتختبر: دقته ضعيفة')+')':''));
   lines.push(_L('تشابه شكل منحنى الزوايا مع الطبيعي (معامل الارتباط r، 1 = نفس الشكل): ')+shape+' [WI87]');
-  const low=['hip','knee','ankle'].filter(j=>['r','l'].some(s=>K[s]&&K[s].r[j]<(j==='ankle'?.5:.8)));
+  const low=JS.filter(j=>['r','l'].some(s=>K[s]&&K[s].r[j]<(j==='ankle'?.5:.8)));
   const notes=[];
   for(const s of['r','l']){if(!K[s])continue;for(const x of K[s].o){
+    if(lim)continue;
     if(x.rec)notes.push(_L('الركبة ')+S[s]+_L(' بتترد لورا ')+dg(-x.v)+_L(' في الارتكاز. ده ممكن يكون تعويض عن ضعف الرباعية [AM24]، أو عن كاحل مش قادر يتحكم (زي حالة Charcot-Marie-Tooth في كتاب Vaughan: القدم بتخبط الأرض والركبة بتترد لورا) [VA99].'));
     if(x.lab.startsWith(_L('أقصى فرد للفخذ'))&&x.z>2)notes.push(_L('الفخذ ')+S[s]+_L(' مش بيتفرد لورا كفاية في نهاية الارتكاز (')+dg(x.v)+_L(')، وده بيقصّر الخطوة؛ من أسبابه قِصر عضلات ثني الفخذ أو ألم الفخذ أو مشية القرفصة [PB10].'));
     if(x.adj&&x.z<-2)notes.push(_L('الركبة ')+S[s]+_L(' بتتني أقل من المتوقع وقت استقبال الحمل (')+dg(x.v)+_L(' مقابل حوالي ')+dg(x.m)+_L(' لإيقاعك)، يعني امتصاص صدمة أقل [WI87، AM24].'))}}
   if(low.length)notes.push(_L('شكل منحنى ')+low.map(j=>JN[j]).join(_L(' و'))+_L(' مختلف عن الطبيعي (r أقل من 0.8، وللكاحل أقل من 0.5 لأنه أقل دقة من الموبايل)، وفي الأصحاء الشكل ده ثابت تقريباً مهما اتغيّرت السرعة (r من 0.95 لـ 0.99) [WI87]. لو مفيش سبب واضح، اتأكد إن النقط متثبّتة صح على المفاصل.'));
+  if(xw)notes.push(_L('في التصوير من الجنب، اللي اتأكد صدقه هو شكل منحنى الفخذ والركبة للرجل القريبة من الكاميرا بس. أرقام النقط بتطلع أقل من المعمل بحوالي 10°، والرجل البعيدة والكاحل ضعاف [GPJ].'));
+  if(lim)notes.push(_L('معروض شكل منحنى الفخذ والركبة للرجل القريبة من الكاميرا بس، لأنه الجزء اللي اتأكد صدقه قصاد المعمل. أرقام النقط والرجل البعيدة والكاحل مستخبيين؛ علّم «اعرض المقاييس اللي لسه ما اتأكدش صدقها» لو عايز تشوفهم [GPJ].'));
   lines.push(...notes);
   const n=(K.r?K.r.n:0)+(K.l?K.l.n:0);
   const html=_L('<div class="card" style="grid-column:1/-1"><h3>زوايا الفخذ والركبة والكاحل خلال دورة المشي</h3>')
    +_L('<p class="note">المنطقة الرمادي = الطبيعي (المتوسط ± انحراف معياري) لـ 19 شاب بإيقاع طبيعي (105 خطوة/دقيقة) من جداول Winter <a href="#refs" class="ref">[WI87]</a>. الأزرق = رجلك اليمين، البرتقالي = الشمال، متوسط ')+n+_L(' دورة. الخط المتقطّع عند 60% = رفع الصباع (بداية الأرجحة). الموجب = ثني (وللكاحل ثني لفوق).</p>')
-   +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">'+['hip','knee','ankle'].map(j=>'<div><p class="note" style="margin:0 0 2px"><b>'+JN[j]+'</b></p>'+curveSvg(R,j)+'</div>').join('')+'</div>'
-   +_L('<table class="phT" style="margin-top:8px"><tr><th>النقطة</th><th>يمين</th><th>شمال</th><th>الطبيعي [WI87]</th></tr>')+rows+'</table>'
-   +_L('<p class="note">تشابه الشكل مع الطبيعي (r): ')+shape+'</p><p class="note">'+band+_L('. في معامل تحليل المشي، أي جزء من المنحنى برّه الحدود دي بيتحسب غير طبيعي <a href="#refs" class="ref">[BN19]</a>؛ ومع خطأ الموبايل، اعتبر أقل من حوالي 10% قريب من الطبيعي.</p>')
+   +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">'+JS.map(j=>'<div><p class="note" style="margin:0 0 2px"><b>'+JN[j]+'</b></p>'+curveSvg(R,j)+'</div>').join('')+'</div>'
+   +(lim?'':_L('<table class="phT" style="margin-top:8px"><tr><th>النقطة</th><th>يمين</th><th>شمال</th><th>الطبيعي [WI87]</th></tr>')+rows+'</table>')
+   +_L('<p class="note">تشابه الشكل مع الطبيعي (r): ')+shape+'</p>'+(lim?'':'<p class="note">'+band+_L('. في معامل تحليل المشي، أي جزء من المنحنى برّه الحدود دي بيتحسب غير طبيعي <a href="#refs" class="ref">[BN19]</a>؛ ومع خطأ الموبايل، اعتبر أقل من حوالي 10% قريب من الطبيعي.</p>'))
    +(notes.length?'<ul class="note" style="padding-inline-start:18px">'+notes.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')
    +_L('<p class="note">ثني الركبة في استقبال الحمل بيزيد مع سرعة الإيقاع (حوالي 15° في المشي البطيء لحد 25° في السريع)، فالأداة بتقارنه بإيقاعك. باقي الزوايا شكلها تقريباً ثابت مع السرعة [WI87]. الكاحل من الموبايل الصفر بتاعه تقريبي، فبنقارن شكله ومداه بس. الزوايا محسوبة من الصورة في مستوى الجنب.</p></div>');
   return{html,lines}}
