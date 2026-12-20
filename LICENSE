@@ -1,0 +1,16 @@
+Gait analysis tool
+Copyright (c) 2026 Moustafa Amed Zaky
+
+The original files of this project (index.html, lib/en.json, README.md and
+documentation) are licensed under the Creative Commons
+Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).
+
+You are free to share and adapt this work for non-commercial purposes,
+provided you give appropriate credit and indicate if changes were made.
+Commercial use is not permitted.
+
+Full legal text: https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+Third-party files in lib/ (MediaPipe Tasks Vision, its WebAssembly runtime
+and the pose_landmarker model) are NOT covered by this licence. They remain
+under the Apache License 2.0 (Copyright Google LLC); see THIRD_PARTY_NOTICES.txt.

@@ -11,3 +11,7 @@ The fallback engine (Human/BlazePose) of the claude.ai version is not included.
 Host: any static web server (e.g. GitHub Pages). Opening index.html directly from disk does not work (browser module/wasm rules); serve over http(s).
 
 Validity: see the validation report. Measures not yet validated are hidden by default and labelled when shown.
+
+## Licence
+
+The tool's own code and text: CC BY-NC 4.0 (see LICENSE). MediaPipe files in lib/: Apache License 2.0 (see THIRD_PARTY_NOTICES.txt).
