@@ -374,17 +374,22 @@ async function b64(url,size,label,acc){
 async function mpEngine(){
   const model=await b64('lib/pose_model.b64.txt',0,_L('بيحمّل نموذج تتبّع الجسم…'),{got:0,tot:12530932});
   say(_L('بيجهّز النموذج…'));
-  const fs=await FilesetResolver.forVisionTasks(new URL('lib/wasm',location.href).href);
+  // Each step gets a time limit so a stuck phone GPU or a slow network never leaves the page waiting forever.
+  const lim=(p,ms,what)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error(what+' timeout')),ms))]);
+  const fs=await lim(FilesetResolver.forVisionTasks(new URL('lib/wasm',location.href).href),120000,'wasm');
   // A fresh landmarker per video + timestamps from the video clock (not the wall clock):
   // MediaPipe's tracking and landmark smoothing depend on both, so this makes the same video give the same result every time.
-  const mk=()=>PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetBuffer:model.slice(),delegate:'GPU'},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
-  let lm=await mk(),ts=0;
+  let dg='GPU';
+  const mk=()=>PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetBuffer:model.slice(),delegate:dg},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
+  let lm=null,ts=0;
   const reset=async()=>{try{lm.close()}catch(e){}lm=await mk();ts=0};
   const det=async(c,t)=>{ts=t!=null?Math.max(ts+1,Math.round(t*1000)+1):ts+33;const r=lm.detectForVideo(c,ts);
     if(!(r&&r.landmarks&&r.landmarks[0]&&r.worldLandmarks&&r.worldLandmarks[0]))return null;
     return{lm:r.landmarks[0].map(p=>({x:p.x,y:p.y,v:p.visibility??1})),w:r.worldLandmarks[0].map(p=>({x:p.x,y:p.y,z:p.z}))}};
   const t=document.createElement('canvas');t.width=64;t.height=64;t.getContext('2d').fillRect(0,0,64,64);
-  await det(t); // throws here if WebGL is missing
+  try{lm=await lim(mk(),30000,'gpu');await lim(det(t),30000,'gpu')} // fails or hangs here if WebGL is missing or broken
+  catch(e){console.warn('GPU delegate failed, using CPU',e);dg='CPU';say(_L('كارت الشاشة مش متاح، بشغّل النموذج على المعالج (أبطأ شوية)…'));
+    try{lm&&lm.close()}catch(_){}lm=await lim(mk(),60000,'cpu');await lim(det(t),60000,'cpu')}
   await reset();
   return{det,reset,metric:true,name:'mp'};
 }
