@@ -1,0 +1,2 @@
+MediaPipe Tasks Vision 0.10.14 (lib/vision_bundle.mjs, lib/wasm/*) and the pose_landmarker_full model (lib/pose_model.b64.txt):
+Copyright Google LLC. Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
