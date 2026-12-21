@@ -1649,13 +1649,16 @@ function patterns(R,N){
       if(bad.length){p.ev.push(_L('شكل منحنى الركبة ')+bad.map(S).join(_L(' و'))+_L(' مختلف جداً عن الطبيعي (r ')+bad.map(s=>fmt(kr[s],2)).join(_L('، '))+_L(') والرجل التانية شكلها طبيعي (r ')+bad.map(s=>fmt(kr[o(s)],2)).join(_L('، '))+_L(')، فغالباً الرجل البعيدة عن الكاميرا متتبعة غلط. صحّح نقط المفاصل بإيدك وحلّل تاني قبل ما تعتمد النتيجة دي [WI87]'));p.level='mid';p.score-=2}}}
   if(!front&&L.some(p=>p.id==='visual'&&p.level==='high'))for(const p of L)if(p.id==='ataxic'){p.level='mid';p.score-=2;p.ev.push(_L('عدم انتظام الخطوات والبطء موجودين في مشية الكفيف كمان، فالترنح هنا احتمال أضعف'))}
   L.sort((a,b)=>(b.level==='high')-(a.level==='high')||b.score-a.score);
-  return{insufficient:false,list:L.slice(0,3),far:nr?o(nr):null};
+  // neutral observation, not a pattern: near foot does not land on the heel; >3 deg = above the healthy 97.5th percentile (GPJATK) [CG26]
+  const top=L.slice(0,3),noHeel=sv&&ok(F.icPitch[nr])&&F.icPitch[nr]>3&&!top.some(p=>p.id==='toewalk'||p.id==='steppage')?{side:nr,deg:F.icPitch[nr]}:null;
+  return{insufficient:false,list:top,far:nr?o(nr):null,noHeel};
 }
 const farNote=P=>P.far?_L('<p class="note">الرجل ')+(P.far==='r'?_L('اليمين'):_L('الشمال'))+_L(' (البعيدة عن الكاميرا) ما اتحكمش عليها في زوايا الركبة والفخذ والقدم، لأن تتبعها من الجنب ضعيف (قمة الركبة بتطلع أقل بحوالي 19°). ومقارنة الرجلين ببعض في الزوايا مش مستخدمة. صوّر من الجنب التاني كمان (امشي رايح وجاي) عشان نشوفها <a href="#refs" class="ref">[GPJ]</a>.</p>'):'';
+const heelNote=P=>P.noHeel?_L('<p class="note"><b>ملاحظة:</b> القدم ')+(P.noHeel.side==='r'?_L('اليمين'):_L('الشمال'))+_L(' مش بتنزل على الأرض بالكعب (بتنزل مفرودة أو بالمقدمة، زاوية القدم ')+dg(P.noHeel.deg)+_L('). دي ملاحظة على الحركة، مش نمط مرضي ولا تشخيص. في الاختبار ما غلطتش في 60 رجل بتنزل بالكعب، بس بيفوتها أكتر من نص اللي مش بينزلوا بيه <a href="#refs" class="ref">[CG26]</a>.</p>'):'';
 function patHTML(P,front){
   const sw=s=>s==='b'?_L('في الجنبين'):s==='r'?_L('الجنب اليمين'):_L('الجنب الشمال');
   if(P.insufficient)return _L('<div class="card pat" style="grid-column:1/-1"><h3>نمط المشية</h3><p class="note" style="margin:0">الفيديو مافيهوش خطوات كفاية (محتاج 4 خطوات واضحة على الأقل) عشان نحكم على نمط المشية.</p></div>');
-  if(!P.list.length)return _L('<div class="card pat ok" style="grid-column:1/-1"><h3>نمط المشية</h3><p style="margin:0;font-weight:700">مالقيتش علامات واضحة لمشية مرضية معروفة في الفيديو ده.</p><p class="note">ده فحص مبدئي من كاميرا واحدة. ')+(front?_L('صوّر كمان فيديو من الجنب عشان نشوف الركبة والقدم.'):_L('صوّر كمان فيديو من قدّام عشان نشوف الحوض والجذع وعرض الخطوة.'))+(front?_L(' وده مش معناه إن المشي طبيعي، لأن أنماط الكاميرا الأمامية لسه مش مظبوطة. لو شايف حاجة مش طبيعية، اكشف.'):_L(' وده مش معناه إن المشي طبيعي: لما الأداة اتجربت على أطفال بمشي مرضي واضح، ما طلّعتش أي نمط في حوالي نص المقاطع <a href="#refs" class="ref">[CG26]</a>. لو شايف حاجة مش طبيعية، اكشف.'))+'</p>'+farNote(P)+'</div>';
+  if(!P.list.length)return _L('<div class="card pat ok" style="grid-column:1/-1"><h3>نمط المشية</h3><p style="margin:0;font-weight:700">مالقيتش علامات واضحة لمشية مرضية معروفة في الفيديو ده.</p><p class="note">ده فحص مبدئي من كاميرا واحدة. ')+(front?_L('صوّر كمان فيديو من الجنب عشان نشوف الركبة والقدم.'):_L('صوّر كمان فيديو من قدّام عشان نشوف الحوض والجذع وعرض الخطوة.'))+(front?_L(' وده مش معناه إن المشي طبيعي، لأن أنماط الكاميرا الأمامية لسه مش مظبوطة. لو شايف حاجة مش طبيعية، اكشف.'):_L(' وده مش معناه إن المشي طبيعي: لما الأداة اتجربت على أطفال بمشي مرضي واضح، ما طلّعتش أي نمط في حوالي نص المقاطع <a href="#refs" class="ref">[CG26]</a>. لو شايف حاجة مش طبيعية، اكشف.'))+'</p>'+heelNote(P)+farNote(P)+'</div>';
   return _L('<div class="card pat" style="grid-column:1/-1"><h3>نمط المشية المرضية المحتمل</h3>')+P.list.map(p=>{const d=PAT[p.id];
     return'<div class="pt"><p class="ptn"><b>'+d.ar+'</b> <bdi dir="ltr">('+d.en+')</bdi> <span class="flag '+(p.level==='high'?'warn':'mid')+'">'+(p.level==='high'?_L('مرجّح'):_L('محتمل'))+'</span> <span class="flag mid">'+sw(p.side)+'</span></p>'
     +'<p class="note" style="margin-top:4px">'+d.look+'</p>'
@@ -1663,7 +1666,7 @@ function patHTML(P,front){
     +(p.com&&XT()?_L('<p class="pth">حركة مركز الثقل:</p><ul>')+p.com.map(e=>'<li>'+e+'</li>').join('')+'</ul>'+vsBadge('nt'):'')+(p.unk.length?_L('<p class="note">محتاج تصوير ')+(front?_L('من الجنب'):_L('من قدّام'))+_L(' عشان نتأكد من: ')+p.unk.join(_L('، '))+'.</p>':'')
     +_L('<p class="pth">أهم الأسباب اللي ممكن تعمل المشية دي:</p><ul>')+d.causes.map(c=>'<li>'+c+'</li>').join('')+'</ul>'
     +(p.id==='visual'?(VI()?viEx():_L('<p><button type="button" class="btn" onclick="document.getElementById(\'vi\').checked=true;document.getElementById(\'vi\').dispatchEvent(new Event(\'change\'))">أيوه، الشخص كفيف أو ضعيف نظر: طلّع التمارين</button></p>')):d.ex?_L('<p class="pth">تمارين مقترحة لتحسين المشية (لو السبب ضعف عضلات):</p><ul>')+d.ex.map(c=>'<li>'+c+'</li>').join('')+'</ul><p class="note">'+EXNOTE+'</p>':'')+_L('<p class="note">المراجع: ')+d.refs.map(r=>'<a href="#refs" class="ref">['+r+']</a>').join(' ')+'</p></div>'}).join('')
-    +farNote(P)+_L('<p class="note"><b>مهم:</b> ده تعرّف على شكل الحركة من فيديو، مش تشخيص. نفس النمط ممكن يجي من أسباب كتير، والتأكيد بيكون بالكشف عند دكتور علاج طبيعي أو عظام أو مخ وأعصاب.</p></div>');
+    +heelNote(P)+farNote(P)+_L('<p class="note"><b>مهم:</b> ده تعرّف على شكل الحركة من فيديو، مش تشخيص. نفس النمط ممكن يجي من أسباب كتير، والتأكيد بيكون بالكشف عند دكتور علاج طبيعي أو عظام أو مخ وأعصاب.</p></div>');
 }
 const VI=()=>{const e=document.getElementById('vi');return!!(e&&e.checked)};
 let VINOTE;const mkVINOTE=()=>VINOTE=_L('التمارين دي من أبحاث على الأطفال والمراهقين المكفوفين وضعاف النظر [ZN22، GK26، SA24، SH19]. ابدأ بالتمارين وهو جنب حيطة أو مع حد، في مكان آمن ومعروف ليه، وزوّد الصعوبة بالتدريج. الأفضل يكون مع أخصائي علاج طبيعي أو مدرب توجّه وحركة.');mkVINOTE();
@@ -1671,7 +1674,8 @@ function viEx(){return _L('<p class="pth">تمارين مقترحة لتحسين
 let EXNOTE;const mkEXNOTE=()=>EXNOTE=_L('لو السبب ضعف عضلات: 2–3 مرات في الأسبوع، 2–3 مجموعات × 8–12 تكرار، وزوّد المقاومة بالتدريج لما التمرين يبقى سهل [LL09]. وقّف لو حصل ألم حاد أو دوخة. التمرين ده مش بديل عن الكشف، ومش مناسب لو السبب تشنج أو قِصر عضلات أو مرض عصبي بيتطوّر من غير متابعة أخصائي.');mkEXNOTE();
 function patPlain(P){
   if(P.insufficient)return _L('نمط المشية: خطوات مش كفاية للحكم');
-  const fp=P.far?_L('\n  الرجل البعيدة عن الكاميرا (')+(P.far==='r'?_L('اليمين'):_L('الشمال'))+_L(') ما اتحكمش عليها في الزوايا [GPJ]'):'';
+  const hn=P.noHeel?_L('\n  ملاحظة: القدم ')+(P.noHeel.side==='r'?_L('اليمين'):_L('الشمال'))+_L(' مش بتنزل على الأرض بالكعب (زاوية القدم ')+fmt(P.noHeel.deg)+_L('°)؛ ملاحظة مش تشخيص [CG26]'):'';
+  const fp=hn+(P.far?_L('\n  الرجل البعيدة عن الكاميرا (')+(P.far==='r'?_L('اليمين'):_L('الشمال'))+_L(') ما اتحكمش عليها في الزوايا [GPJ]'):'');
   if(!P.list.length)return _L('نمط المشية: مفيش علامات واضحة لمشية مرضية')+_L(' (مش معناه إن المشي طبيعي: الأداة بيفوتها حالات كتير)')+fp;
   return P.list.map(p=>{const d=PAT[p.id];return _L('نمط مشية ')+(p.level==='high'?_L('مرجّح'):_L('محتمل'))+': '+d.ar+' ('+d.en+_L(')، ')+(p.side==='b'?_L('الجنبين'):p.side==='r'?_L('اليمين'):_L('الشمال'))+_L('\n  العلامات: ')+p.ev.join(_L('؛ '))+(p.com&&XT()?_L('\n  حركة مركز الثقل: ')+p.com.join(_L('؛ '))+' ('+_L('لم يُختبر صدقه بعد')+')':'')+_L('\n  أسباب شائعة: ')+d.causes.join(_L('، '))+' ['+d.refs.join(', ')+']'+(d.ex&&p.id!=='visual'?_L('\n  تمارين مقترحة لو السبب ضعف: ')+d.ex.join(_L('؛ ')):'')}).join('\n')+fp;
 }
