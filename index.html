@@ -650,7 +650,7 @@ async function runDual(D){
   $('viewSel').value='dual';$('pickT').textContent=_L('اختار فيديو الجنب');
   if(!rf){m3on=false;return}
   let r3=null;
-  if(m3on){try{say(_L('بيحسب الـ 3D…'));say(_L('بيحسب انحناء العدسة من المشي…'));await wait(0);const sk=c3SelfK(rs.E,rf.E,c3S,c3F);if(sk&&!sk.none){c3S=sk.CS;c3F=sk.CF}const tr=tri3D(rs.E,rf.E,c3S,c3F);r3=analyze3D(tr.T,+$('hgt').value);if(r3&&!r3.err){r3.tri=tr;r3.chk=c3Check(c3S,c3F);r3.cal={s:c3S,f:c3F,sk}}else r3={err:r3?r3.err:'few',tri:tr}}catch(e){console.error(e);r3={err:'fail'}}}
+  if(m3on){try{say(_L('بيحسب الـ 3D…'));say(_L('بيحسب انحناء العدسة من المشي…'));await wait(0);const sk=c3SelfK(rs.E,rf.E,c3S,c3F);if(sk&&!sk.none){c3S=sk.CS;c3F=sk.CF}const tr=tri3D(rs.E,rf.E,c3S,c3F);r3=analyze3D(tr.T,+$('hgt').value);if(r3&&!r3.err){r3.tri=tr;r3.chk=c3Check(c3S,c3F);r3.cal={s:c3S,f:c3F,sk};try{r3.sides=c3Sides(tr.T,+$('hgt').value)}catch(e){console.error(e)}}else r3={err:r3?r3.err:'few',tri:tr}}catch(e){console.error(e);r3={err:'fail'}}}
   m3on=false;
   dualR={side:rs,front:rf,sync:{s:sS,f:sF,len},r3};
   dualRender(dualR,keepS);
@@ -1015,14 +1015,99 @@ function render3D(R,cal){
   if(Q.hcm>=90&&!isNaN(Q.estH)){const d=(Q.estH-Q.hcm)/Q.hcm*100;q.push(_L('الطول المحسوب من الـ 3D حوالي ')+fmt(Q.estH)+_L(' سم مقابل ')+fmt(Q.hcm)+_L(' سم اللي كتبته')+(Math.abs(d)>8?_L('، والفرق كبير (')+fmt(d)+_L('%): راجع مقاسات المستطيل والعصاية'):''))}
   const cc=curveCard({curve:R.curve,cadence:R.cadence});
   const ch=cc?cc.html.replace(_L('<h3>زوايا الفخذ'),_L('<h3>3D: زوايا الفخذ')).replace(_L('الزوايا محسوبة من الصورة في مستوى الجنب.'),_L('الزوايا محسوبة من النقط الـ 3D في مستوى اتجاه المشي، فمش بتتأثر بزاوية الكاميرا.')):'';
-  const html=_L('<div class="card" style="grid-column:1/-1"><h3>نتيجة الـ 3D الحقيقي (من الكاميرتين بعد المعايرة)</h3>')
+  const wr=wr3Card(R,+$('age').value,N);
+  const html=wr.html+_L('<div class="card" style="grid-column:1/-1"><h3>نتيجة الـ 3D الحقيقي (من الكاميرتين بعد المعايرة)</h3>')
     +_L('<p class="note">كل مفصل اتحسب مكانه بالمتر في الفراغ من الكاميرتين مع بعض <a href="#refs" class="ref">[AK71، HZ04]</a>، ولحظات لمس الكعب ورفع الصباع من حركة القدم بالنسبة للحوض <a href="#refs" class="ref">[ZE08]</a>. الأرقام دي هي المعتمدة بدل أرقام كل كاميرا لوحدها. اتحلل ')+fmt(R.dur,1)+_L(' ث، والشخص مشي ')+fmt(R.dist,1)+_L(' م.</p>')
     +_L('<table class="phT"><tr><th>القياس</th><th>3D</th><th>الطبيعي</th><th></th></tr>')+rows.join('')+'</table>'
     +(nHid?_L('<p class="note">فيه ')+nHid+_L(' قياس 3D مستخبي لأنه اتختبر وطلع ضعيف أو لسه ما اتختبرش (زي ميل الحوض ودورانه والإيقاع ونسب الارتكاز ومركز الثقل). علّم «اعرض المقاييس اللي لسه ما اتأكدش صدقها» لو عايز تشوفه.</p>'):'')
     +_L('<p class="note"><b>دقة الحساب:</b> ')+q.join('. ')+'.</p>'
     +_L('<p class="note">زوايا الحوض والفخذ في المستوى الأمامي والأفقي جديدة مع الـ 3D، والطبيعي ليها من Perry تقريبي. نقط الحوض في MediaPipe قريبة من بعض (حوالي 20 سم)، فأي رعشة صغيرة بتكبر المدى؛ عشان كده الأداة بتاخد متوسط الدورات الأول وبتكتب الرعشة اللي فاضلة جنب الرقم.</p></div>')+ch;
-  const lines=[_L('===== 3D حقيقي (كاميرتين بعد المعايرة) ====='),...L,_L('دقة الحساب: ')+q.join('. ')];if(cc)lines.push(_L('زوايا 3D خلال الدورة:'),...cc.lines.map(x=>x.replace(/<[^>]+>/g,'')));
+  const lines=[_L('===== 3D حقيقي (كاميرتين بعد المعايرة) ====='),...wr.lines,...L,_L('دقة الحساب: ')+q.join('. ')];if(cc)lines.push(_L('زوايا 3D خلال الدورة:'),...cc.lines.map(x=>x.replace(/<[^>]+>/g,'')));
   return{html,lines}}
+
+/* ---------- written description of the 3D walk ----------
+   The 3D joints are looked at from a virtual side camera on each side, so the side-view analysis can read
+   heel strike, heel rise, arm swing and trunk sway of both legs. Fixed rules then turn the numbers into sentences.
+   The rules were compared with physiotherapists' written assessments [GMT]; the cut-offs were set on healthy adults [GPJ]. Optional output: the preset test limits were not met. */
+function c3Sides(T0,hcm){
+  const pel=P=>mid(P[23],P[24]);
+  const fr=T0.filter(f=>[11,12,23,24,25,26,27,28,29,30,31,32].every(j=>isFinite(f.P[j].x)));if(fr.length<FPS*2)return null;
+  const h0=pel(fr[0].P),h1=pel(fr[fr.length-1].P),L=Math.hypot(h1.x-h0.x,h1.y-h0.y);if(!(L>.5))return null;
+  const fx=(h1.x-h0.x)/L,fy=(h1.y-h0.y)/L,rgt=(a,b)=>(a.x-b.x)*fy-(a.y-b.y)*fx;
+  const T=fr.map(f=>{let P=f.P;if(rgt(P[24],P[23])<0)P=relab(P,'all');if(rgt(P[26],P[25])<0&&rgt(P[28],P[27])<0)P=relab(P,'legs');return{t:f.t,P}});
+  const W=1920,H=1080,PX=250,out={};
+  for(const near of['r','l']){const sg=near==='r'?1:-1;
+    const F=T.map(f=>{const hp=pel(f.P),hf=(hp.x-h0.x)*fx+(hp.y-h0.y)*fy,hr=rgt(hp,h0),lm=[],w=[];
+      f.P.forEach((q,j)=>{if(!isFinite(q.x)){lm.push({x:.5,y:.5,z:0,v:0});w.push({x:0,y:0,z:0,v:0});return}
+        const fo=(q.x-h0.x)*fx+(q.y-h0.y)*fy,v=j<11||(j%2===0)===(near==='r')?1:.8;
+        lm.push({x:(W/2+sg*(fo-L/2)*PX)/W,y:(900-q.z*PX)/H,z:0,v});w.push({x:sg*(fo-hf),y:-(q.z-hp.z),z:-sg*(rgt(q,h0)-hr),v})});
+      return{t:f.t,lm,w}});
+    out[near]=analyze(F,'side',W,H,F[F.length-1].t,hcm,null)}
+  return out}
+function c3Feat(R,V,N){ // numbers the written description is made from
+  const r1=x=>x==null||isNaN(x)?NaN:Math.round(x*10)/10;
+  const cur=(s,j,a,b,fn)=>{const c=(R.curve[s]||{})[j];if(!c)return NaN;const v=c.slice(a,b+1).filter(x=>x!=null&&!isNaN(x));return v.length?r1(fn(...v)):NaN};
+  const spd=Math.round(R.speed*100)/100,n=N&&N.speed;
+  const d={spd,zspd:n?r1((spd-n.m)/n.sd):NaN,wid:r1(R.width),latLean:r1(R.latLean),latR:r1(R.latRange),fwd:r1(R.fwdLean),rot:r1(R.pelvRot)};
+  for(const s of['r','l']){const v=V[s];d[s]={SL:Math.round(R.sl[s]*100),ss:r1(R.ssup[s]),fpa:r1(R.fpa[s].val),kIC:cur(s,'knee',0,0,Math.min),kmin:cur(s,'knee',12,27,Math.min),kSw:r1(R.kneePk[s]),
+    hExt:cur(s,'hip',20,35,Math.min),ic:r1(v.feat.icPitch[s]),heel:r1(v.feat.heelRise[s]),arm:r1(v.arm[s]),pdrop:r1(R.pdrop[s]),lean:r1(v.feat.leanS[s])}}
+  return d}
+const WR={slow:-2.6,wide:17.9,narrow:4.8,leanR:1.7,leanL:-1.7,fwd:2.5,latR:7,pdrop:4.5,lean:6,rotLo:14,rotHi:43.6,arm:13.3,armD:13.2,out:12,in:-6,kext:16.1,kSw:32.3,kSwD:18.8,ic:-0.3,heel:10.7,slD:27.7,sl:38.9,ssD:20.4,hExt:-1.4};
+function c3Find(d,C){ // [item, side, value]
+  const F=[],a=(k,s,v)=>F.push([k,s,v]);
+  if(d.zspd<=C.slow)a('slow','',d.spd);
+  if(d.wid>=C.wide)a('wide','',d.wid);
+  if(d.wid<=C.narrow)a('narrow','',d.wid);
+  if(d.latLean>=C.leanR)a('lean','r',d.latLean);
+  if(d.latLean<=C.leanL)a('lean','l',-d.latLean);
+  if(d.fwd>=C.fwd)a('fwd','',d.fwd);
+  if(d.latR>=C.latR||d.r.pdrop>=C.pdrop||d.l.pdrop>=C.pdrop||d.r.lean>=C.lean||d.l.lean>=C.lean)a('pelvis','',NaN);
+  if(d.rot<=C.rotLo)a('rotless','',d.rot);
+  if(d.rot>=C.rotHi)a('rotmore','',d.rot);
+  for(const s of['r','l']){const x=d[s],y=d[s==='r'?'l':'r'],kx=Math.max(isNaN(x.kIC)?-99:x.kIC,isNaN(x.kmin)?-99:x.kmin);
+    if(x.arm<C.arm||y.arm-x.arm>=C.armD)a('arm',s,x.arm);
+    if(x.fpa>=C.out)a('out',s,x.fpa);
+    if(x.fpa<=C.in)a('in',s,-x.fpa);
+    if(kx>=C.kext)a('kext',s,kx);
+    if(x.kSw<=C.kSw||y.kSw-x.kSw>=C.kSwD)a('kflex',s,x.kSw);
+    if(x.ic>=C.ic||x.heel<C.heel)a('roll',s,NaN);
+    if(y.SL-x.SL>=C.slD||x.SL<=C.sl)a('short',s,x.SL);
+    if(y.ss-x.ss>=C.ssD)a('limp',s,NaN);
+    if(x.hExt>C.hExt)a('hext',s,x.hExt)}
+  return F}
+
+
+function wr3Text(F){ // findings -> sentences
+  const n0=x=>'<bdi dir="ltr">'+fmt(x)+'</bdi>',n1=x=>'<bdi dir="ltr">'+fmt(x,1)+'</bdi>',n2=x=>'<bdi dir="ltr">'+fmt(x,2)+'</bdi>',r=s=>s==='r';
+  const X={
+    slow:(s,v)=>_L('المشي أبطأ من المتوقع للسن (')+n2(v)+_L(' م/ث).'),
+    wide:(s,v)=>_L('القاعدة واسعة: عرض الخطوة ')+n0(v)+_L(' سم.'),
+    narrow:(s,v)=>_L('القاعدة ضيقة: عرض الخطوة ')+n0(v)+_L(' سم.'),
+    lean:(s,v)=>(r(s)?_L('الجذع مايل لليمين '):_L('الجذع مايل للشمال '))+n1(v)+'°.',
+    fwd:(s,v)=>_L('الجذع مايل لقدّام ')+n1(v)+'°.',
+    pelvis:()=>_L('الجذع بيتمايل للجنب أو الحوض بينزل وهو واقف على رجل واحدة (ممكن يكون ضعف في العضلات المبعِدة للفخذ).'),
+    rotless:(s,v)=>_L('لفّ الحوض والجذع قليل (')+n0(v)+'°).',
+    rotmore:(s,v)=>_L('لفّ الحوض زيادة (')+n0(v)+'°).',
+    arm:(s,v)=>(r(s)?_L('مرجحة الدراع اليمين قليلة ('):_L('مرجحة الدراع الشمال قليلة ('))+n0(v)+_L(' سم).'),
+    out:(s,v)=>(r(s)?_L('القدم اليمين ملفوفة لبرّه '):_L('القدم الشمال ملفوفة لبرّه '))+n0(v)+'°.',
+    in:(s,v)=>(r(s)?_L('القدم اليمين ملفوفة لجوّه '):_L('القدم الشمال ملفوفة لجوّه '))+n0(v)+'°.',
+    kext:(s,v)=>(r(s)?_L('الركبة اليمين مش بتتفرد للآخر في الارتكاز (فاضل '):_L('الركبة الشمال مش بتتفرد للآخر في الارتكاز (فاضل '))+n0(v)+'°).',
+    kflex:(s,v)=>(r(s)?_L('ثني الركبة اليمين قليل في الأرجحة ('):_L('ثني الركبة الشمال قليل في الأرجحة ('))+n0(v)+'°).',
+    roll:s=>r(s)?_L('لمس الكعب أو دحرجة القدم اليمين ضعيفة.'):_L('لمس الكعب أو دحرجة القدم الشمال ضعيفة.'),
+    short:(s,v)=>(r(s)?_L('الخطوة اليمين قصيرة ('):_L('الخطوة الشمال قصيرة ('))+n0(v)+_L(' سم).'),
+    limp:s=>r(s)?_L('وقت الوقوف على الرجل اليمين أقل من الشمال.'):_L('وقت الوقوف على الرجل الشمال أقل من اليمين.'),
+    hext:s=>r(s)?_L('الفخذ اليمين مش بيتفرد لورا كفاية في آخر الارتكاز.'):_L('الفخذ الشمال مش بيتفرد لورا كفاية في آخر الارتكاز.')};
+  return F.map(([k,s,v])=>X[k](s,v))}
+function wr3Card(R,age,N){
+  if(!XT())return{html:'',lines:[]}; // optional: did not meet its preset limits with the tool's own tracking
+  const T=_L('الوصف المكتوب للمشية (من الـ 3D)');
+  const box=b=>'<div class="card" id="wr3" style="grid-column:1/-1"><h3>'+T+vsBadge('weak')+'</h3>'+b+'</div>';
+  if(!(age>=18))return{html:box('<p class="note">'+_L('الوصف ده للكبار بس (18 سنة أو أكتر)، لأن حدوده اتظبطت واتختبرت على كبار.')+'</p>'),lines:[]};
+  if(!R.sides)return{html:'',lines:[]};
+  const S=wr3Text(c3Find(c3Feat(R,R.sides,N),WR)),none=_L('مفيش انحراف واضح في البنود اللي الوصف بيغطيها. ده مش معناه إن المشية سليمة.');
+  const note=_L('القواعد دي قربت من وصف أخصائيي العلاج الطبيعي لما اتحسبت من نقط 3D من نظام تاني. لكن مع تتبّع الأداة نفسها بكاميرتين طلّعت في المتوسط ملاحظتين لكل مشية سليمة، وبعد تشديد الحدود نزل الاتفاق لحوالي نص اتفاق الأخصائيين مع بعض. فخدها كنقط تراجعها بعينك في الفيديو، مش كنتيجة.');
+  return{html:box((S.length?'<ul style="margin:6px 0;padding-inline-start:20px">'+S.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>'+none+'</p>')+'<p class="note">'+note+' <a href="#refs" class="ref">[GMT، GPJ]</a></p>'),
+    lines:[T+' ('+_L('اتختبر: دقته ضعيفة')+'):',...(S.length?S:[none]).map(x=>'- '+x.replace(/<[^>]+>/g,'')),note.replace(/<[^>]+>/g,'')]}}
 
 function toHeight(F,hcm){
   // nose-to-heel vertical distance ~ 0.92 x body height
@@ -1336,6 +1421,7 @@ const SRC={
  MO25:['Molteni LE, Andreoni G. Comparing the accuracy of markerless motion analysis and optoelectronic system for measuring gait kinematics of lower limb. Bioengineering 2025;12(4):424 (OpenPose, healthy, hemiplegia, paraparesis; cadence error 1.6 steps/min, speed 0.16 m/s)','https://doi.org/10.3390/bioengineering12040424'],
  MZ21:['Mehdizadeh S, Nabavi H, Sabo A, et al. Concurrent validity of human pose tracking in video for measuring gait parameters in older adults: a preliminary analysis with multiple trackers, viewing angles, and walking directions. J Neuroeng Rehabil 2021;18:139 (temporal valid; step width, margin of stability and variability not)','https://doi.org/10.1186/s12984-021-00933-0'],
  CH25:['Cheng X, Jiao Y, Meiring RM, et al. Reliability and validity of current computer vision based motion capture systems in gait analysis: a systematic review. Gait Posture 2025;120:150–160 (OpenCap MAE 4.1°; 2D hip/knee MAE <5.2°; ankle poor)','https://doi.org/10.1016/j.gaitpost.2025.04.016'],
+ GMT:['Keilhauer R, Wang CY, Dübel J, Stricker D, Lorenz M. GaitMoText: a multimodal dataset for clinical gait analysis comprising optical motion capture and textual gait analyses from patients undergoing total knee arthroplasty. Zenodo 2026 (CC BY 4.0). The written 3D description of this tool was compared with its physiotherapists\' texts','https://doi.org/10.5281/zenodo.20843111'],
  GPJ:['Kwolek B, Michalczuk A, Krzeszowski T, et al. Calibrated and synchronized multi-view video and motion capture dataset for evaluation of gait recognition. Multimed Tools Appl 2019;78:32437–65 (GPJATK). This tool was checked against its Vicon data: 152 walks of 32 healthy adults, side camera','https://doi.org/10.1007/s11042-019-07945-y'],
  CG26:['Huang M, Li B, Xu L, et al. A multi-view video dataset for pediatric gait assessment. Sci Data 2026 (ChildGait-MV, CC BY 4.0). This tool\'s side-view patterns were checked against its clinician scores: 841 clips of 143 children, keypoints from another pose model','https://doi.org/10.1038/s41597-026-08907-4'],
  VH26:['von Hacht MW, Sheikhi M, Sehgal B, et al. Individual step and participant mean validation of Gaitly\'s smartphone video-based gait analysis system. Front Rehabil Sci 2026;7:1950206 (vs GAITRite)','https://doi.org/10.3389/fresc.2026.1950206'],
