@@ -1766,6 +1766,14 @@ function devCalc(R){
   const signs=Object.keys(DEVL).map(id=>{const v=V[id],[lo,hi]=DEVL[id],has=v!=null&&!isNaN(v);return{id,v:has?v:NaN,st:!has?null:v<lo?'lo':v>hi?'hi':'ok'}});
   const m=signs.filter(s=>s.st).length,n=signs.filter(s=>s.st&&s.st!=='ok').length;
   return m<3?null:{side:nr,signs,m,n}}
+/* separate warning, never part of the count: the near knee's swing peak below 33 deg. Cut-off fitted on the odd half, tested once on
+   the even half of the same two datasets: 1/97 normal limbs and 1/76 healthy walks flagged; found only 1 of 34 limbs that clinicians scored abnormal in swing. */
+const KNEELOW=33;
+function kneeWarn(R){const nr=R.near;if(R.view==='front'||!nr||R.steps<4||R.good<45)return null;const v=R.kneePk[nr];return v<KNEELOW?{side:nr,v}:null}
+const kneeSide=K=>K.side==='r'?_L('اليمين'):_L('الشمال');
+const kneeHTML=K=>'<div class="card pat" style="grid-column:1/-1">'+_L('<h3>تنبيه: الركبة شبه مفرودة وهي بتعدّي</h3>')+'<p style="margin:6px 0">'+_L('أقصى ثني للركبة ')+kneeSide(K)+_L(' والرجل في الهوا ')+dg(K.v)+_L('، والتنبيه بيظهر تحت ')+dg(KNEELOW)+_L('. اتأكد الأول إن النقط على الركبة في الفيديو، وكرّر التصوير.')+'</p>'
+  +_L('<p class="note">تنبيه منفصل، مابيدخلش في درجة الانحراف، ومش تشخيص. في الاختبار ظهر في مشية واحدة من 76 مشية سليمة، بس ممكن يفوّت ركب متيبسة لأن الحالات دي كانت قليلة في البيانات، فعدم ظهوره مش معناه إن الركبة سليمة <a href="#refs" class="ref">[CG26]</a> <a href="#refs" class="ref">[GPJ]</a>.</p>')+'</div>';
+const kneePlain=K=>_L('تنبيه منفصل: أقصى ثني للركبة ')+kneeSide(K)+_L(' في الأرجحة ')+fmt(K.v)+'° ('+_L('أقل من ')+KNEELOW+_L('°). مش داخل في درجة الانحراف، ومش تشخيص [CG26، GPJ]');
 const devLim=id=>{const[lo,hi]=DEVL[id];return lo===-Infinity?_L('أقل من ')+dg(hi):_L('من ')+dg(lo)+_L(' لـ ')+dg(hi)};
 const devMean=D=>D.n>=2?_L('علامتين أو أكتر برّه الطبيعي ظهروا في 5 بس من 76 مشية سليمة، فغالباً المشية دي بعيدة عن الطبيعي وتستاهل فحص.'):D.n===1?_L('علامة واحدة برّه الطبيعي بتظهر في حوالي 1 من كل 5 مشيات سليمة، فكرّر التصوير قبل ما تعتمد عليها.'):_L('مفيش علامة منهم برّه الطبيعي. ده مش تأكيد إن المشي سليم، لأن الأداة بتقيس 4 علامات بس في رجل واحدة.');
 const devHead=D=>_L('درجة انحراف المشية عن الطبيعي: ')+D.n+_L(' من ')+D.m;
@@ -1904,6 +1912,7 @@ function render(R){VS='ok';
   VS=(front?'nt':'weak');C.unshift(tagC(patHTML(P,front)));if(XT())lines.unshift(patPlain(P)+' ('+(front?_L('لم يُختبر صدقه بعد'):_L('اتختبر: دقته ضعيفة'))+')');
   // history is read here only, after all measurements and the deviation count are final
   {const hx=hxRender(hxRead(),D,R,N,front);if(hx){C.unshift(hx.html);lines.push('<!--hx-->\n'+hx.txt+'<!--/hx-->')}}
+  {const K=kneeWarn(R);R.kneeLow=K;if(K){C.unshift(kneeHTML(K));lines.unshift(kneePlain(K))}}
   if(!front){C.unshift(devHTML(D));if(D)lines.unshift(devPlain(D))}
   {const isX=c=>/^<div data-vs="(nt|weak)"/.test(c),mainC=C.filter(c=>!isX(c)),xC=C.filter(isX);$('cards').innerHTML=mainC.join('')+xtraBlock(xC,front)}
   // headline

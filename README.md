@@ -3,7 +3,7 @@
 Runs entirely in the web browser. Video never leaves the user's device and no account or AI credit is needed.
 Pose tracking: MediaPipe Tasks Vision 0.10.14, pose_landmarker_full (float16), bundled in lib/ (Apache License 2.0, Google LLC).
 
-Version: identical to the Claude artifact version 1797937614-8f99 (2026-12-22). The validation against Vicon (GPJATK dataset) was run with the same tracking runtime and model files (checksums in CHECKSUMS.txt).
+Version: identical to the Claude artifact version 1797941457-c582 (2026-12-22). The validation against Vicon (GPJATK dataset) was run with the same tracking runtime and model files (checksums in CHECKSUMS.txt).
 
 The optional "ask Claude" box appears only inside claude.ai; here use "Copy report" and paste it into any assistant.
 The fallback engine (Human/BlazePose) of the claude.ai version is not included.
