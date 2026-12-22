@@ -1969,7 +1969,7 @@ function curveSvg(R,j){const W=300,H=150,p={l:28,r:6,t:8,b:18},w=WIN[j],cs=['r',
   return'<svg viewBox="0 0 '+W+' '+H+_L('" style="width:100%;height:auto;display:block" role="img" aria-label="منحنى ')+j+'">'+g+'</svg>'}
 function curveCard(R0){if(!R0.curve)return null;
   // 2D side view: only the near-leg hip/knee curve SHAPE was validated [GPJ]; far leg, ankle and key-point values are optional
-  const lim=R0.view==='side'&&!XT(),xw=R0.view==='side'&&XT(),hk=c=>c?{hip:c.hip,knee:c.knee}:c;
+  const lim=R0.view==='side'&&!XT(),xw=R0.view==='side'&&XT(),hk=c=>c?{hip:c.hip,knee:c.knee,n:c.n}:c;
   const R=lim?{...R0,curve:R0.near?{[R0.near]:hk(R0.curve[R0.near])}:{r:hk(R0.curve.r),l:hk(R0.curve.l)}}:R0;
   const JS=lim?['hip','knee']:['hip','knee','ankle'];
   const JN={hip:_L('الفخذ (Hip)'),knee:_L('الركبة (Knee)'),ankle:_L('الكاحل (Ankle)')},S={r:_L('يمين'),l:_L('شمال')},lines=[];
