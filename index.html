@@ -421,6 +421,12 @@ $('file2').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value
 const wait=(ms)=>new Promise(r=>setTimeout(r,ms));
 function evOr(ev,ms){return new Promise(r=>{let done=false;const h=()=>{if(!done){done=true;r(true)}};vid.addEventListener(ev,h,{once:true});setTimeout(()=>{if(!done){done=true;vid.removeEventListener(ev,h);r(false)}},ms)})}
 async function seek(t){const p=evOr('seeked',4000);vid.currentTime=t;await p;if(vid.readyState<2)await evOr('canplay',2000)}
+let vfMiss=0;
+async function seekF(t){
+  if(!vid.requestVideoFrameCallback||vfMiss>=5)return seek(t);
+  let id=0;const shown=new Promise(r=>{id=vid.requestVideoFrameCallback(()=>r(true))});
+  await seek(t);const hit=await Promise.race([shown,wait(150).then(()=>false)]);
+  if(!hit){vid.cancelVideoFrameCallback(id);vfMiss++}else vfMiss=0}
 
 /* ---------- reference point, calibration, manual joints ---------- */
 let c3Mode=false,m3on=false,T0=0,dualF=null,dualR=null,raw=null,idleCut=0,vinfo=null,cal=null,calPts=[],calMode=false,refUser=null,edits={},edMode=false,edIdx=0,edDrag=null,jmMan=false;
@@ -558,14 +564,14 @@ async function finish(){
   say(_L('خلص التحليل')+(idleCut?_L('. شِلت ')+fmt(idleCut,1)+_L(' ثانية من أول أو آخر الفيديو ماكانش فيها مشي (وقوف، أو حاجة في الكادر اتحسبت جسم غلط)'):''));
   $('play').hidden=false;$('reEdit').hidden=false;
   if(sampleFn){$('aiBox').hidden=false;$('aiOut').textContent='';$('aiAsk').hidden=true;$('aiGo').textContent=_L('حلّل مع Claude');chat=[]}
-  await seek(T0);draw(nearest(0));
+  {const f0=playFrames()[0];await seekF(T0+(f0?f0.t:0)+.5/FPS);draw(f0,vid)}
   return res;
 }
 $('reEdit').onclick=async()=>{if(busy||!raw)return;busy=true;$('pickL').classList.add('off');jmMan=true;
   try{await finish()}catch(e){console.error(e);say(_L('حصلت مشكلة وأنا بحلل الفيديو'),e)}finally{busy=false;$('pickL').classList.remove('off')}};
 
 async function run(file,opt){
-  if(busy)return;busy=true;opt=opt||{};T0=opt.t0||0;let out=null;
+  if(busy)return;busy=true;vfMiss=0;opt=opt||{};T0=opt.t0||0;let out=null;
   $('pickL').classList.add('off');$('play').hidden=true;$('drop').style.display='none';$('res').style.display='none';
   frames=[];res=null;raw=null;edits={};$('reEdit').hidden=true;$('calp').hidden=true;$('edp').hidden=true;
   try{
@@ -587,7 +593,7 @@ async function run(file,opt){
     if(eng.reset){say(_L('بيجهّز التتبّع…'));await eng.reset()}
     for(let i=0;i<n;i++){
       const t=i/FPS;
-      await seek(Math.min(T0+t+.5/FPS,Math.max(0,(vid.duration||dur)-.001))); // middle of the frame, so the same frame is picked every run
+      await seekF(Math.min(T0+t+.5/FPS,Math.max(0,(vid.duration||dur)-.001))); // middle of the frame, so the same frame is picked every run
       const sc=Math.min(1,640/Math.max(W,H)),w2=Math.round(W*sc),h2=Math.round(H*sc);
       if(fc.width!==w2){fc.width=w2;fc.height=h2}
       fx.drawImage(vid,0,0,w2,h2);
@@ -599,7 +605,7 @@ async function run(file,opt){
         else{const m=track(g,w2,h2,tpl,rp.x,rp.y,16);if(!e0)e0=Math.max(m.e,20);if(m.e<Math.max(400,e0*4)){rp={x:m.x,y:m.y};e0=e0*.9+m.e*.1}else m.lost=true;if(fr&&!m.lost)fr.ref={x:rp.x/w2,y:rp.y/h2}}
         if(fr&&tpl&&!fr.ref&&frames.length===0)fr.ref={x:rp.x/w2,y:rp.y/h2};
       }catch(e){}
-      if(fr){fr.t=t;frames.push(fr);draw(fr)}else draw(null);
+      if(fr){fr.t=t;frames.push(fr)}draw(fr,fc);
       if(rp){mark({x:rp.x/w2,y:rp.y/h2},'#4ade80')}
       bar.firstElementChild.style.width=(100*(i+1)/n)+'%';
       say(_L('بيحلل… ')+Math.round(100*(i+1)/n)+'%');
@@ -1128,23 +1134,31 @@ function toMeters(F){
   const k=d.length?1.3/d[d.length>>1]:1;
   for(const f of F)for(const p of f.w){p.x*=k;p.y*=k;p.z*=k}
 }
-function draw(f){
+function draw(f,pic){
   ctx.clearRect(0,0,cv.width,cv.height);
+  if(pic)try{ctx.drawImage(pic,0,0,cv.width,cv.height)}catch(e){}
   if(!f)return;
   const W=cv.width,H=cv.height,lw=Math.max(1.5,Math.max(3,W/180)/(typeof zm==='number'?zm:1));
-  const col={l:css('--org')||'#ff8a5b',r:css('--blue')||'#7c86ff',c:'#ffffff'};
+  const col={l:'#ff8a5b',r:'#7c86ff',c:'#ffffff'};
   ctx.lineCap='round';ctx.lineWidth=lw;
   for(const[a,b,s]of BONES){const p=f.lm[a],q=f.lm[b];if(p.v<.3||q.v<.3)continue;ctx.strokeStyle=col[s];ctx.beginPath();ctx.moveTo(p.x*W,p.y*H);ctx.lineTo(q.x*W,q.y*H);ctx.stroke()}
   for(const i of[11,12,13,14,15,16,23,24,25,26,27,28,29,30,31,32]){const p=f.lm[i];if(p.v<.3)continue;ctx.fillStyle=i%2?col.l:col.r;ctx.beginPath();ctx.arc(p.x*W,p.y*H,lw*1.3,0,7);ctx.fill()}
 }
-function nearest(t){let lo=0,hi=frames.length-1;if(hi<0)return null;while(lo<hi){const m=(lo+hi)>>1;if(frames[m].t<t)lo=m+1;else hi=m}return frames[lo]}
+// pose of the video frame shown at time t: frame k was tracked in the middle of [k/FPS,(k+1)/FPS). No pose there = nothing drawn.
+let shownF=null,shownSrc=null;
+function poseAt(t,F=frames){const k=Math.floor(t*FPS+1e-3);let lo=0,hi=F.length-1;while(lo<=hi){const m=(lo+hi)>>1,d=Math.round(F[m].t*FPS)-k;if(!d)return F[m];if(d<0)lo=m+1;else hi=m-1}return null}
+// playback shows the same de-spiked, zero-lag filtered points the analysis uses, not the raw jittery ones
+function playFrames(){if(shownSrc!==frames){const n=SPK;shownF=bwFrames(frames);SPK=n;shownSrc=frames}return shownF}
 
 $('play').onclick=async()=>{
   if(!vid.paused){vid.pause();$('play').textContent=_L('شغّل مع الهيكل');return}
   if(vid.currentTime>=Math.min(vid.duration,T0+MAXT)-.1)await seek(T0);
   vid.playbackRate=.5;try{await vid.play()}catch(e){}
   $('play').textContent=_L('إيقاف');
-  const loop=()=>{if(vid.paused||vid.ended){$('play').textContent=_L('شغّل مع الهيكل');return}draw(nearest(vid.currentTime-T0));requestAnimationFrame(loop)};loop();
+  const F=playFrames(),stop=()=>{$('play').textContent=_L('شغّل مع الهيكل')};
+  if(vid.requestVideoFrameCallback){const cb=(_,m)=>{if(vid.paused||vid.ended)return;draw(poseAt(m.mediaTime-T0,F),vid);vid.requestVideoFrameCallback(cb)};vid.requestVideoFrameCallback(cb);
+    const w=()=>{if(vid.paused||vid.ended)stop();else setTimeout(w,200)};w()}
+  else{const loop=()=>{if(vid.paused||vid.ended){stop();return}draw(poseAt(vid.currentTime-T0,F),vid);requestAnimationFrame(loop)};loop()}
 };
 
 /* ---------- math ---------- */
@@ -2025,9 +2039,9 @@ function pickTimes(){
 async function grabShots(){
   const W=vid.videoWidth,H=vid.videoHeight,sc=Math.min(1,768/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*sc);c.height=Math.round(H*sc);const x=c.getContext('2d');
   const out=[];const keep=vid.currentTime;
-  for(const t of pickTimes()){await seek(T0+t);x.drawImage(vid,0,0,c.width,c.height);draw(nearest(t));x.drawImage(cv,0,0,c.width,c.height);
+  for(const t of pickTimes()){await seekF(T0+t+.5/FPS);x.drawImage(vid,0,0,c.width,c.height);draw(poseAt(t+.5/FPS));x.drawImage(cv,0,0,c.width,c.height);
     const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));if(b)out.push(b)}
-  await seek(keep);draw(nearest(keep-T0));return out;
+  await seekF(keep);draw(poseAt(keep-T0,playFrames()),vid);return out;
 }
 function metricsText(){return $('report').textContent+_L('\nعدد اللقطات الواضحة: ')+res.good+_L(' من ')+res.n+_L('\nمحرّك التتبّع: ')+(eng.metric?_L('MediaPipe (إحداثيات بالمتر)'):_L('BlazePose بديل (أقل دقة، الأبعاد بالسم تقريبية)'))}
 let SYS;const mkSYS=()=>SYS=_L('إنت أخصائي تحليل حركة ومشي (gait analysis) بتكلّم شخص مصري بالعامية المصرية البسيطة. جنب كل رقم فيه القيمة الطبيعية لسن ونوع الشخص (المتوسط ± الانحراف المعياري) من مراجع منشورة، والرمز بين القوسين هو المرجع: O93/O94 = Öberg 1993/1994، H11 = Hollman 2011، A20 = Gait & Posture 2020، L20 = Lau 2020، D07 = Dusing 2007، S83 = Staheli 1983. ومرجعية التعريفات والمشيات المرضية هي كتب تحليل المشي: PB10 = Perry & Burnfield 2010، WG23 = Whittle Gait Analysis 2023، RLA = Rancho Los Amigos، RG06 = Rose & Gamble 2006، PB92 = Perry 1992 (مدى حركة الحوض والفخذ، وانحرافات الحوض والفخذ من قدّام والجذع وأسبابها، والتقريب الكاذب: الطبيعي تغيّر الحوض ≤5° والجذع معتدل)، GS09 = Gage 2009. وAM24 = محاضرة د. عمرو موسى عن ميكانيكا ضعف العضلات (خط رد فعل الأرض، والتعويض، والآثار على المدى الطويل) وZ12 = رسالة دكتوراة Elmakosy 2012 (الإطار النظري: المحددات الست للمشي ومسار مركز الثقل). لما تشرح مرحلة أو نمط اذكر المرجع. وفي التصوير من الجنب الأداة بتحسب منحنى زوايا الفخذ والركبة والكاحل خلال الدورة وبتقارنه بجداول Winter 1987 (WI87: متوسط ± انحراف معياري لـ 19 شاب بإيقاع 105؛ الركبة حوالي 4° في الملامسة و22° في استقبال الحمل وبتزيد مع السرعة من 15 لـ 25، و65° في الأرجحة؛ الفخذ 19° ثني في الملامسة و11° فرد لورا عند 52%؛ الكاحل مداه حوالي 29° من أقصى ثني لفوق لأقصى ثني لتحت) ومعامل الارتباط r بيقول الشكل شبه الطبيعي ولا لأ (في الأصحاء 0.95–0.99). صفر الكاحل من الموبايل تقريبي. الزوايا نتيجة مش سبب، فاقترح احتمالات بس. ومن Vaughan 1999 (VA99): عرض القاعدة الطبيعي أقل من حوالي 10 سم وفي الترنح 15–20 سم، والركبة اللي بتترد لورا ممكن تكون تعويض عن ضعف كاحل أو رباعية. مركز ثقل الجسم محسوب بنموذج أجزاء Dempster/Winter (DE55، DW09)، والمتوقع بيتقارن بنفس سرعة المشي من Orendurff 2004 (OR04: عند 0.7 م/ث طلوع ونزول 2.7 سم ويمين وشمال 7 سم، وعند 1.6 م/ث 4.8 و3.9 سم). وهامش الاتزان الجانبي (HO05) في الأصحاء حوالي 43 مم ويزيد ويبقى غير متماثل في الجلطة والتصلب المتعدد (LE21). شكل حركة مركز الثقل في الأطفال زي الكبار بنفس السرعة النسبية (TR19). اربط حركة مركز الثقل بوصف المشية: الطبيعي حوالي 5 سم طلوع ونزول و4–5 سم يمين وشمال بسرعة عادية، وبيقل مع البطء، والتذبذب العالي من خطوة لخطوة معناه مشية أقل ثبات. لو في نمط «مشية الكفيف» (KH23 وGZ16 وHA09 وMT24): قول إنه احتمال ضعف نظر من شكل المشية بس ومحتاج تأكيد، لأنه شبه المشي الحذر؛ ولو المستخدم أكّد إنه كفيف، اقترح تمارين الاتزان والتوافق والتقوية والكاراتيه والجهاز الدهليزي (ZN22، GK26، SA24، SH19). لو في نمط ضعف عضلات، اقترح 3–4 تمارين تقوية للعضلة دي من اللي في التقرير (مقاومة متدرجة 2–3 مرات في الأسبوع، LL09؛ تمارين الألوية MC15؛ AFO لسقوط القدم N20)، وقول إنها بعد الكشف ولو مفيش ألم، ومش مناسبة لو السبب تشنج أو قِصر من غير أخصائي. قارن كل رقم بالطبيعي ده وقول هو جوّه المعدّل ولا لأ. استخدم المصطلحات الصح: دورة المشي فيها ارتكاز (Stance) وأرجحة (Swing)، والارتكاز فيه ارتكاز مفرد (Single support) وارتكاز مزدوج (Double support). مفيش مرحلة طيران في المشي. عندك أرقام طلعت من تتبّع مفاصل جسمه في فيديو موبايل وهو ماشي، ولقطات من الفيديو مرسوم عليها الهيكل (الأزرق = الجنب اليمين للشخص، البرتقالي = الشمال). ')
