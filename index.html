@@ -154,23 +154,6 @@ select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);backgro
     <label style="flex-basis:100%;display:flex;gap:6px;align-items:center"><input id="xtra" type="checkbox" style="width:auto"> اعرض المقاييس اللي لسه ما اتأكدش صدقها (إضافية، عليها علامة)</label>
     <p>السن والنوع عشان نقارنك بالطبيعي لفئتك العمرية، والطول عشان نحسب طول الخطوة والسرعة بالمتر.</p>
   </div>
-  <details class="gd" id="pci" style="margin-top:12px"><summary>تكلفة طاقة المشي (PCI)، اختياري ومنفصل عن الفيديو</summary>
-  <p class="note">الفيديو قصير على النبض. اقعد مرتاح 5 دقايق وقيس النبض، وبعدين امشي بسرعتك العادية 3–5 دقايق في ممر أو دايرة لحد ما النبض يثبت، وقيس نبض آخر دقيقة والمسافة والزمن بساعة إيقاف.</p>
-  <div class="me" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-    <label>نبض الراحة (نبضة/دقيقة)<input id="pHr0" type="number" inputmode="numeric" min="30" max="200"></label>
-    <label>نبض المشي الثابت (نبضة/دقيقة)<input id="pHr1" type="number" inputmode="numeric" min="30" max="220"></label>
-    <label>المسافة (متر)<input id="pD" type="number" inputmode="decimal" min="1" step="any"></label>
-    <label>الزمن (ثانية)<input id="pT" type="number" inputmode="decimal" min="1" step="any"></label>
-    <label>أو السرعة مباشرة (م/ث)<input id="pV" type="number" inputmode="decimal" min="0.05" step="any"></label>
-  </div>
-  <div id="pciOut" aria-live="polite" style="margin-top:10px"></div>
-  <details style="margin-top:10px"><summary>يعني إيه PCI؟ (شرح مبسط)</summary>
-  <p class="note">PCI أو «مؤشر التكلفة الفسيولوجية» رقم بيقول الجسم بيتعب قد إيه عشان يمشي مسافة معينة. الفكرة إن القلب بيدق أسرع لما المجهود يزيد، فبنقيس النبض زاد قد إيه عن الراحة، ونقسمه على السرعة، فيطلع عدد النبضات الزيادة اللي الشخص بيصرفها في كل متر.</p>
-  <p class="note">مثال: نبض الراحة 70 ونبض المشي 100، يعني زاد 30 نبضة في الدقيقة. لو مشى 75 متر في الدقيقة، يبقى PCI = 30 ÷ 75 = 0.40 نبضة لكل متر.</p>
-  <p class="note">إزاي تقراه: الرقم الأقل = مشي أوفر في الطاقة. لو الرقم عالي، الشخص بيصرف مجهود أكبر من الطبيعي في المشي، وده بيحصل مع مشية مرضية أو ضعف أو قلة لياقة، وبيتعب أسرع. لو الرقم نزل بعد علاج أو تمارين، يبقى المشي بقى أوفر.</p>
-  <p class="note">مهم: النبض بيتأثر بالقلق والحرارة والأدوية (زي حاصرات بيتا) والقهوة، فقيس في ظروف ثابتة. والرقم بيختلف من يوم لتاني، فاستخدمه لمتابعة نفس الشخص بنفس الطريقة أكتر من مقارنته بغيره. ده مش بديل عن قياس الأكسجين في المعمل.</p>
-  </details>
-  </details>
   <div class="bar" id="bar"><i></i></div>
   <div class="legend"><span style="--c:var(--blue)">الرجل اليمين</span><span style="--c:var(--org)">الرجل الشمال</span></div>
 </div>
@@ -285,7 +268,6 @@ table.phT{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.phT
   <tr><td>الأطفال</td><td>عند 5 سنين الولاد زي البنات والسرعة حوالي 1 م/ث. الركبة لجوّه حوالي 7° طبيعي (أقصاه 3 سنين، مستقيمة حوالي 6)، ولو زيادة المشي أبطأ (0.8 م/ث) <a href="#refs" class="ref">[CH03]</a></td></tr>
   <tr><td>الشلل الدماغي</td><td>الانحراف أولي من المخ، أو ثانوي مع النمو (قِصَر عضلات وتشوه عظم)، أو تعويضي. العلاج للأولي والثانوي ويسيب التعويض، والعين لوحدها صعب تفرّق <a href="#refs" class="ref">[GK95]</a></td></tr>
   <tr><td>النضج والسن</td><td>نمط المشي بيكمل نضجه حوالي 4 سنين، وبعدها الخطوة والإيقاع بيتغيروا مع النمو بس. في كبار السن أغلب التغيير راجع لبطء السرعة، فقارن بسرعة مماثلة؛ لكن الأمراض اللي بتأثر على المشي بتكتر مع السن <a href="#refs" class="ref">[WH95]</a></td></tr>
-  <tr><td>تكلفة الطاقة</td><td>PCI = (نبض المشي − نبض الراحة) ÷ السرعة بالمتر/دقيقة = نبضة لكل متر، بعد حوالي 3 دقايق مشي لحد ما النبض يثبت. من غير المحددات مركز الثقل كان هيطلع ~9.5 سم، ومعاها ~4.4 سم <a href="#refs" class="ref">[SG]</a></td></tr>
   <tr><td>السرعة وظيفياً (كبار)</td><td>أقل من 0.4 م/ث جوّه البيت، 0.4–0.8 برّه بشكل محدود، أكتر من 0.8 من غير قيود <a href="#refs" class="ref">[BN19]</a></td></tr>
   </tbody></table>
   <p class="note"><b>صدق الأداة</b> (اتختبرت قصاد معمل Vicon على 152 مشية لـ 32 بالغ سليم، داتا GPJATK) <a href="#refs" class="ref">[GPJ]</a>: بكاميرا واحدة من الجنب، السرعة والإيقاع متوسطين (خطأ 7–10%)، وشكل منحنى الفخذ والركبة للرجل القريبة كويس (r حوالي 0.8–0.87)، بس المدى بيطلع أقل بحوالي 10°. طول الخطوة ونسب الارتكاز وقمة الركبة والرجل البعيدة والكاحل طلعوا ضعاف. بالكاميرتين (3D بمعايرة) السرعة (خطأ 3%) وطول الخطوة (4%) وعرض الخطوة (±2 سم) وشكل الفخذ والركبة للرجلين (r من 0.85 لـ 0.93، خطأ 6–9°) كويسين، وزاوية القدم متوسطة. أما الحوض والفخذ من قدّام والإيقاع ونسب الارتكاز فضعاف. التصوير من قدّام لوحده ومركز الثقل وهامش الاتزان لسه ما اتختبروش. عشان كده الأداة بتعرض الموثوق بس، والباقي اختياري وعليه علامة. أنماط المشية من الجنب اتظبطت على أصحاء (بتعلّم حوالي 9% منهم غلط). واتجربت على 143 طفل بمشي مرضي: لما بتطلّع نمط بيكون غالباً في مشكلة فعلاً (سكتت صح في 97% أو أكتر)، بس بتفوّت كتير: لقطت 35% من المشي على الأصابع و48% من القرفصة الواضحة <a href="#refs" class="ref">[CG26]</a>. يعني «مفيش نمط» مش معناها إن المشي طبيعي. ده وصف حركة، مش تشخيص.</p>
@@ -1343,10 +1325,6 @@ const SRC={
  BN19:['Burnfield JM, Cesar GM, Norkin CC. Examination of gait. In: O\'Sullivan SB, Schmitz TJ, Fulk GD (eds). Physical Rehabilitation. 7th ed. Philadelphia: F.A. Davis; 2019. Chapter 7. ISBN 978-0-8036-6162-2','https://openlibrary.org/isbn/9780803661622','book'],
  CH03:['Chou PH, Chou YL, Su FC, Huang WK, Lin TS. Normal gait of children. Biomed Eng Appl Basis Commun 2003;15(4):160–163','https://scholar.google.com/scholar?q=%22Normal+gait+of+children%22+Chou+2003'],
  GK95:['Gage JR, Koop SE. Clinical gait analysis: application to management of cerebral palsy. In: Allard P, Stokes IAF, Blanchi JP (eds). Three-Dimensional Analysis of Human Movement. Champaign: Human Kinetics; 1995. Ch 16, p349–362','https://openlibrary.org/search?q=Three-Dimensional+Analysis+of+Human+Movement+Allard','book'],
- BU84:['Butler P, Engelbrecht M, Major RE, et al. Physiological cost index of walking for normal children and its use as an indicator of physical handicap. Dev Med Child Neurol 1984;26(5):607–612','https://doi.org/10.1111/j.1469-8749.1984.tb04499.x'],
- TO98:['Tofts LJ, Stanley CS, Barnett TG, Logan JG. Knee joint function and the energy cost of level walking in soccer players. Br J Sports Med 1998;32(2):130–133 (control group PCI 0.23 ± 0.06 beats/m)','https://doi.org/10.1136/bjsm.32.2.130'],
- RA07:['Raja K, Joseph B, Benjamin S, et al. Physiological cost index in cerebral palsy: its role in evaluating the efficiency of ambulation. J Pediatr Orthop 2007;27(2):130–136','https://doi.org/10.1097/01.bpb.0000242440.96434.26'],
- BO99:['Boyd R, Fatone S, Rodda J, et al. High- or low-technology measurements of energy expenditure in clinical gait analysis? Dev Med Child Neurol 1999;41(10):676–682 (PCI variability)','https://doi.org/10.1017/s0012162299001395'],
  SG:['Gado S. Gait. In: Orthopedic Science and Practice. p1788–1829 (antalgic gait by joint, physiological cost index, centre-of-mass excursion with and without the determinants)','','book'],
  HO25:['Horsak B, Simonlehner M, Quehenberger V, et al. Validity and reliability of monocular 3D markerless gait analysis in simulated pathological gait: a comparative study with OpenCap. J Biomech 2025;193:112986 (mean RMSD ≈5.5° for both; ankle worst; test–retest ≈3°; clothing ≈1°)','https://doi.org/10.1016/j.jbiomech.2025.112986'],
  WR23:['Wren TAL, Isakov P, Rethlefsen SA. Comparison of kinematics between Theia markerless and conventional marker-based gait analysis in clinical patients. Gait Posture 2023;104:9–14 (RMSD <6° after offset removal; pelvic tilt, hip flexion and transverse angles mainly offsets; larger errors with foot deformity, AFOs, assistive devices)','https://doi.org/10.1016/j.gaitpost.2023.05.029'],
@@ -1366,7 +1344,6 @@ const SRC={
  GR95:['Greaves JOB. Instrumentation in video-based three-dimensional systems. In: Allard P, Stokes IAF, Blanchi JP (eds). Three-Dimensional Analysis of Human Movement. Champaign: Human Kinetics; 1995. Ch 3, p41–56 (shutter and motion blur, interlaced fields, video compression degrades coordinate accuracy, marker correspondence by intersecting rays from two cameras)','https://openlibrary.org/search?q=Three-Dimensional+Analysis+of+Human+Movement+Allard','book'],
  AL95:['Allard P, Blanchi JP, Aïssaoui R. Bases of three-dimensional reconstruction. In: Allard P, Stokes IAF, Blanchi JP (eds). Three-Dimensional Analysis of Human Movement. Champaign: Human Kinetics; 1995. Ch 2, p19–40 (DLT, calibration points, RMS error on markers not used in calibration, error as ratio of camera distance, marker distribution, extrapolation outside the calibration volume, lens distortion)','https://openlibrary.org/search?q=Three-Dimensional+Analysis+of+Human+Movement+Allard','book'],
  WO95:['Woltring HJ. Smoothing and differentiation techniques applied to 3-D data. In: Allard P, Stokes IAF, Blanchi JP (eds). Three-Dimensional Analysis of Human Movement. Champaign: Human Kinetics; 1995. Ch 5, p79–99','https://openlibrary.org/search?q=Three-Dimensional+Analysis+of+Human+Movement+Allard','book'],
- CS02:['Chambers HG, Sutherland DH. A practical guide to gait analysis. J Am Acad Orthop Surg 2002;10(3):222–231','https://pubmed.ncbi.nlm.nih.gov/12041944/'],
  WI87:['Winter DA. The Biomechanics and Motor Control of Human Gait. Waterloo (ON): University of Waterloo Press; 1987. ISBN 0-88898-078-7 (Table 3.32: joint angles at slow, natural and fast cadence, N=17–19)','https://openlibrary.org/isbn/0888980787','book'],
  VA99:['Vaughan CL, Davis BL, O\'Connor JC. Dynamics of Human Gait. 2nd ed. Cape Town: Kiboho Publishers; 1999. ISBN 0-620-23558-6','http://www.kiboho.co.za/GaitCD/','book'],
  WG23:['Richards J, Levine D, Whittle MW. Whittle\'s Gait Analysis. 6th ed. Elsevier; 2023. ISBN 978-0-7020-8497-3','https://shop.elsevier.com/books/whittles-gait-analysis/richards/978-0-7020-8497-3','book'],
@@ -1755,9 +1732,6 @@ function render(R){VS='ok';
   const P=patterns(R,N);R.pat=P;
   if(VI()&&!P.list.some(p=>p.id==='visual')){C.unshift(_L('<div class="card pat" style="grid-column:1/-1"><h3>مشية الكفيف أو ضعيف النظر</h3><p class="note">إنت أكّدت إن الشخص كفيف أو ضعيف نظر، بس الأداة مالقيتش علامات واضحة لمشية الكفيف في الفيديو ده، وده كويس.</p>')+viEx()+'</div>');lines.unshift(_L('الشخص كفيف أو ضعيف نظر (بتأكيد المستخدم)، والأداة مالقيتش علامات واضحة لمشية الكفيف؛ تمارين مقترحة: ')+PAT.visual.ex.join(_L('؛ ')))}
   else if(VI())lines.unshift(_L('الشخص كفيف أو ضعيف نظر (بتأكيد المستخدم)؛ تمارين مقترحة: ')+PAT.visual.ex.join(_L('؛ ')));
-  {const pr=prereq(R,N,P,rL,rS),ic={ok:'✓',warn:'⚠',na:'—'},nb=pr.filter(x=>x.st==='warn').length;
-    VS='nt';C.splice(0,0,tagC(_L('<div class="card" style="grid-column:1/-1"><h3>شروط المشي الطبيعي الخمسة</h3><p class="note">Perry حطّت 4 شروط للمشي الطبيعي، وGage زوّد عليهم توفير الطاقة <a href="#refs" class="ref">[CS02]</a>. ')+(nb?nb+_L(' من 5 فيهم مشكلة.'):_L('الخمسة متحققين تقريباً.'))+'</p><table class="phT">'+pr.map(x=>'<tr><td>'+ic[x.st]+' '+x.name+'</td><td>'+(x.why||(x.st==='ok'?_L('تمام'):''))+'</td></tr>').join('')+'</table></div>'));
-    if(VS==='ok'||XT())lines.unshift(_L('شروط المشي الطبيعي الخمسة [CS02]: ')+pr.map(x=>x.name+' '+(x.st==='ok'?_L('تمام'):x.st==='na'?_L('مش متقاس'):_L('فيه مشكلة (')+x.why+')')).join(_L('؛ ')))}
   VS=(front?'nt':'ok');C.unshift(tagC(patHTML(P,front)));if(VS==='ok'||XT())lines.unshift(patPlain(P));
   {const isX=c=>/^<div data-vs="(nt|weak)"/.test(c),mainC=C.filter(c=>!isX(c)),xC=C.filter(isX);$('cards').innerHTML=mainC.join('')+xtraBlock(xC,front)}
   // headline
@@ -1851,19 +1825,6 @@ function curveCard(R0){if(!R0.curve)return null;
    +(notes.length?'<ul class="note" style="padding-inline-start:18px">'+notes.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')
    +_L('<p class="note">ثني الركبة في استقبال الحمل بيزيد مع سرعة الإيقاع (حوالي 15° في المشي البطيء لحد 25° في السريع)، فالأداة بتقارنه بإيقاعك. باقي الزوايا شكلها تقريباً ثابت مع السرعة [WI87]. الكاحل من الموبايل الصفر بتاعه تقريبي، فبنقارن شكله ومداه بس. الزوايا محسوبة من الصورة في مستوى الجنب.</p></div>');
   return{html,lines}}
-// ---- Perry's 4 prerequisites of normal gait + Gage's energy conservation [CS02]
-function prereq(R,N,P,rL,rS){const F=R.feat||{},front=R.view==='front',ids=(P&&P.list||[]).map(p=>p.id),cd=comDesc(R),o=[];
-  const add=(name,st,why)=>o.push({name,st,why});
-  {const w=[];const sa=Math.abs(R.ssup.r-R.ssup.l);if(!front&&sa>5)w.push(_L('الوقوف على رجل أقصر من التانية بـ ')+fmt(sa)+'%');if(F.stepCV>=10)w.push(_L('الخطوات مش منتظمة (')+fmt(F.stepCV)+'%)');if(!front&&R.com&&R.com.vert&&R.com.vert.cv>=25)w.push(_L('مركز الثقل بيتذبذب من خطوة للتانية'));if(R.com&&R.com.mos&&Math.min(R.com.mos.r,R.com.mos.l)<15)w.push(_L('هامش الاتزان الجانبي صغير'));
-    add(_L('ثبات رجل الارتكاز'),w.length?'warn':'ok',w.join(_L('، ')))}
-  {const w=[];const kN=N&&N.knee?N.knee.m:63,lim=Math.max(40,kN-18),k=['r','l'].filter(s=>R.kneePk[s]<lim);if(k.length)w.push(_L('الركبة بتتني أقل من الطبيعي في الأرجحة'));for(const id of['steppage','toewalk','hemiplegic'])if(ids.includes(id))w.push(PAT[id].ar);
-    add(_L('تعدية القدم من الأرض في الأرجحة'),w.length?'warn':'ok',w.join(_L('، ')))}
-  if(front)add(_L('تجهيز القدم قبل الملامسة'),'na',_L('محتاج تصوير من الجنب'));
-  else{const f=['r','l'].filter(s=>F.icPitch&&F.icPitch[s]>0);add(_L('تجهيز القدم قبل الملامسة'),f.length?'warn':'ok',f.length?_L('القدم ')+f.map(s=>s==='r'?_L('اليمين'):_L('الشمال')).join(_L(' و'))+_L(' بتلمس الأرض مفرودة أو بالمقدمة مش بالكعب'):'')}
-  {const z=rL&&rL.z,bad=ok(z)?z<-2:R.stepLen<.45;add(_L('طول خطوة كفاية'),bad?'warn':'ok',bad?_L('الخطوة أقصر بوضوح من الطبيعي'):'')}
-  {const w=[];if(cd&&cd.z&&cd.z.v>2)w.push(_L('مركز الثقل بيطلع وينزل أكتر من المتوقع لسرعته'));if(rS&&rS.z<-2)w.push(_L('المشي أبطأ بوضوح'));
-    add(_L('توفير الطاقة'),w.length?'warn':'ok',w.join(_L('، ')))}
-  return o}
 function ok(x){return x!=null&&!isNaN(x)}
 // validation status of each result (checked against Vicon on GPJATK [GPJ]): ok = shown; weak / nt = optional, labelled
 let VS='ok';const XT=()=>{const e=document.getElementById('xtra');return!!(e&&e.checked)};
@@ -1941,29 +1902,12 @@ $('aiAsk').onsubmit=async e=>{
 };
 function buildLists(){$('guideBody').innerHTML=Object.values(PAT).map(d=>'<h4>'+d.ar+' <bdi dir="ltr">('+d.en+')</bdi></h4><p>'+d.look+_L('</p><p><b>أسباب شائعة:</b> ')+d.causes.join(_L('، '))+' '+d.refs.map(r=>'['+r+']').join(' ')+'</p>'+(d.ex?'<p><b>'+(d===PAT.visual?_L('تمارين مقترحة لو اتأكد إنه كفيف أو ضعيف نظر:'):_L('تمارين مقترحة لو السبب ضعف:'))+'</b> '+d.ex.join(_L('؛ '))+'</p>':'')).join('')+'<p class="note">'+EXNOTE+'</p>';
 {const li=([k,[t,u]])=>'<li><b>['+k+']</b> '+t+(u?' — <a href="'+u+_L('" target="_blank" rel="noopener">رابط</a>'):'')+'</li>',E=Object.entries(SRC);
-$('bookList').innerHTML=E.filter(e=>e[1][2]==='book').map(li).join('');$('refList').innerHTML=E.filter(e=>e[1][2]!=='book').map(li).join('')}if(typeof pciCalc==='function'&&$('pciOut'))try{pciCalc()}catch(e){}}
+$('bookList').innerHTML=E.filter(e=>e[1][2]==='book').map(li).join('');$('refList').innerHTML=E.filter(e=>e[1][2]!=='book').map(li).join('')}}
 buildLists();
 $('langBtn').onclick=()=>{LANG=LANG==='en'?'ar':'en';try{localStorage.setItem('gait-lang',LANG)}catch(e){}mkC3N();mkPAT();mkVINOTE();mkEXNOTE();mkSYS();applyLangStatic();buildLists();$('pickT').textContent=$('viewSel').value==='dual'?_L('اختار فيديو الجنب'):_L('اختار فيديو');if(ready&&!busy&&!res)say(_L('جاهز. اختار الفيديو'));if(res)$('vi').dispatchEvent(new Event('change'));if(chat.length){chat=[];$('aiOut').textContent='';$('aiAsk').hidden=true}};
 try{const sv=JSON.parse(localStorage.getItem('gait-me')||'{}');if(sv.age)$('age').value=sv.age;if(sv.sex)$('sex').value=sv.sex;if(sv.h)$('hgt').value=sv.h}catch(e){}
 $('xtra').checked=localStorage.getItem('gait-xtra')==='1';$('xtra').addEventListener('change',()=>{localStorage.setItem('gait-xtra',$('xtra').checked?'1':'0');$('vi').dispatchEvent(new Event('change'))});
 $('vi').addEventListener('change',()=>{if(dualR&&res===dualR.front){render(dualR.side);const k={html:$('cards').innerHTML,rep:$('report').textContent};render(dualR.front);dualRender(dualR,k)}else if(res)render(res)});
-// Physiological cost index of walking [SG, BU84]: PCI = (walking HR − resting HR) / speed (m/min), beats per metre.
-// Entered separately (steady-state corridor walk), never from the short video.
-function pciCalc(){
-  const g=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:NaN},h0=g('pHr0'),h1=g('pHr1'),D=g('pD'),T=g('pT'),V0=g('pV'),o=$('pciOut');if(!o)return;
-  const v=V0>0?V0:(D>0&&T>0?D/T:NaN);
-  if(!(h0>0&&h1>0&&v>0)){o.innerHTML='<p class="note" style="margin:0">'+_L('دخّل نبض الراحة ونبض المشي، والمسافة والزمن (أو السرعة).')+'</p>';PCI=null;return}
-  if(h1<=h0){o.innerHTML='<p class="note" style="margin:0">'+_L('نبض المشي لازم يكون أعلى من نبض الراحة؛ راجع القياس.')+'</p>';PCI=null;return}
-  const pci=(h1-h0)/(v*60),age=parseFloat($('age').value);
-  let cmp;
-  if(age>=3&&age<18)cmp=_L('الأطفال الأصحاء 3–12 سنة: متوسط حوالي 0.40 بالجزمة و0.38 حافي، ونفس المدى في كل الأعمار دي')+' [BU84]';
-  else if(age>=18){const z=(pci-0.23)/0.06;cmp=_L('شباب أصحاء 18–27: ')+'0.23 ± 0.06 (z = '+z.toFixed(1)+') [TO98]'}
-  else cmp=_L('دخّل السن فوق عشان المقارنة.');
-  PCI={pci,v,h0,h1};
-  o.innerHTML='<div class="card"><h3>'+_L('مؤشر التكلفة الفسيولوجية (PCI)')+'</h3><p><b style="font-size:22px">'+pci.toFixed(2)+'</b> '+_L('نبضة لكل متر')+'</p><p class="note">'+_L('السرعة ')+v.toFixed(2)+_L(' م/ث، وزيادة النبض ')+Math.round(h1-h0)+_L(' نبضة/دقيقة. الطبيعي: ')+cmp+_L('. الرقم الأعلى = طاقة أكتر لنفس المسافة؛ في الشلل الدماغي ممكن يوصل لـ 6 أضعاف الطبيعي')+' [RA07]'+_L('. الرقم بيتأثر بطريقة القياس والمكان، فقارن نفس الشخص بنفس الطريقة قبل وبعد العلاج')+' [BO99].</p></div>';
-}
-let PCI=null;
-for(const id of['pHr0','pHr1','pD','pT','pV','age'])$(id).addEventListener('input',pciCalc);pciCalc();
 for(const id of['age','sex','hgt'])$(id).addEventListener('change',()=>{try{localStorage.setItem('gait-me',JSON.stringify({age:$('age').value,sex:$('sex').value,h:$('hgt').value}))}catch(e){}});
 window.__gait=()=>res;window.__eng=()=>eng&&eng.name;window.__ready=()=>ready;
 }
