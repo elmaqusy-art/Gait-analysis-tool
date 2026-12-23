@@ -36,6 +36,8 @@ header p{margin:6px 0 0;opacity:.85;max-width:60ch}
 <p>صوّر نفسك وانت ماشي، واختار الفيديو هنا. الأداة بتتبّع مفاصلك جوّه المتصفح وتطلّعلك زاوية القدم والركبة وإيقاع الخطوات والتماثل بين الرجلين. الفيديو مش بيترفع لأي مكان.</p>
 <button type="button" id="langBtn" class="btn alt" style="color:#fff;border-color:rgba(255,255,255,.55);min-height:36px;padding:4px 14px;float:inline-end">English</button>
 <span id="status">بيحمّل نموذج تتبّع الجسم…</span>
+<p id="rtNote" role="status" hidden></p>
+<p style="font-size:13px">MediaPipe Pose (Google, Apache 2.0) + RTMPose-s (Jiang et al. 2023, OpenMMLab, Apache 2.0). onnxruntime-web: Microsoft (MIT).</p>
 <p id="err" hidden style="font-size:13px;opacity:.8;margin-top:6px;direction:ltr;text-align:right"></p>
 </div></header>
 
@@ -276,7 +278,7 @@ table.phT{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.phT
   <tr><td>النضج والسن</td><td>نمط المشي بيكمل نضجه حوالي 4 سنين، وبعدها الخطوة والإيقاع بيتغيروا مع النمو بس. في كبار السن أغلب التغيير راجع لبطء السرعة، فقارن بسرعة مماثلة؛ لكن الأمراض اللي بتأثر على المشي بتكتر مع السن <a href="#refs" class="ref">[WH95]</a></td></tr>
   <tr><td>السرعة وظيفياً (كبار)</td><td>أقل من 0.4 م/ث جوّه البيت، 0.4–0.8 برّه بشكل محدود، أكتر من 0.8 من غير قيود <a href="#refs" class="ref">[BN19]</a></td></tr>
   </tbody></table>
-  <p class="note"><b>صدق الأداة</b> (اتختبرت قصاد معمل Vicon على 152 مشية لـ 32 بالغ سليم، داتا GPJATK) <a href="#refs" class="ref">[GPJ]</a>: بكاميرا واحدة من الجنب، السرعة والإيقاع متوسطين (خطأ 7–10%)، وشكل منحنى الفخذ والركبة للرجل القريبة كويس (r حوالي 0.8–0.87)، بس المدى بيطلع أقل بحوالي 10°. طول الخطوة ونسب الارتكاز وقمة الركبة والرجل البعيدة والكاحل طلعوا ضعاف. بالكاميرتين (3D بمعايرة) السرعة (خطأ 3%) وطول الخطوة (4%) وعرض الخطوة (±2 سم) وشكل الفخذ والركبة للرجلين (r من 0.85 لـ 0.93، خطأ 6–9°) كويسين، وزاوية القدم متوسطة. وكمان مدى حركة مركز الثقل طلوع ونزول ويمين وشمال كويس (ICC 0.88 و0.91، خطأ حوالي 0.4 سم). أما الحوض والفخذ من قدّام والإيقاع ونسب الارتكاز فضعاف. التصوير من قدّام لوحده، ومركز الثقل من كاميرا واحدة، وهامش الاتزان لسه ما اتختبروش. عشان كده الأداة بتعرض الموثوق بس، والباقي اختياري وعليه علامة. درجة انحراف المشية (كام علامة من 4 برّه الطبيعي، من الجنب) مشيت مع تقييم المتخصصين لـ 69 طفل بمشي مرضي (ارتباط 0.74)، وظهر علامتين أو أكتر في 5 من 76 مشية سليمة؛ بس نقط المفاصل عند الأطفال كانت من برنامج تاني <a href="#refs" class="ref">[CG26]</a>. أسماء أنماط المشية اختيارية لأن دقتها ضعيفة: من الجنب اتظبطت على أصحاء (بتعلّم حوالي 9% منهم غلط). واتجربت على 143 طفل بمشي مرضي: لما بتطلّع نمط بيكون غالباً في مشكلة فعلاً (سكتت صح في 97% أو أكتر)، بس بتفوّت كتير: لقطت 35% من المشي على الأصابع و48% من القرفصة الواضحة <a href="#refs" class="ref">[CG26]</a>. يعني «مفيش نمط» مش معناها إن المشي طبيعي. ده وصف حركة، مش تشخيص.</p>
+  <p class="note"><b>صدق الأداة</b> (اتختبرت قصاد معمل Vicon على 152 مشية لـ 32 بالغ سليم، داتا GPJATK) <a href="#refs" class="ref">[GPJ]</a>: بكاميرا واحدة من الجنب، الإيقاع (خطأ 2%) والسرعة (4%) وزمن الخطوة (حوالي 2.5%) كويسين، وطول الخطوة متوسط (7%)، وشكل منحنى الفخذ والركبة كويس (r حوالي 0.8). نسب الارتكاز والكاحل ومدى الزوايا لسه ضعاف. الأرقام دي بالنموذجين مع بعض؛ لو النموذج الأدق ما اشتغلش الدقة بتقل. بالكاميرتين (3D بمعايرة) السرعة (ICC 0.98) وطول الخطوة (0.96) وعرض الخطوة (0.81) وشكل الفخذ والركبة للرجلين (r حوالي 0.95) كويسين، وزاوية القدم متوسطة (0.64). وكمان مدى حركة مركز الثقل طلوع ونزول ويمين وشمال كويس (ICC 0.91 و0.92). أما الحوض والفخذ من قدّام ونسب الارتكاز فضعاف. التصوير من قدّام لوحده، ومركز الثقل من كاميرا واحدة، وهامش الاتزان لسه ما اتختبروش. عشان كده الأداة بتعرض الموثوق بس، والباقي اختياري وعليه علامة. درجة انحراف المشية (كام علامة من 4 برّه الطبيعي، من الجنب) مشيت مع تقييم المتخصصين لـ 69 طفل بمشي مرضي (ارتباط 0.74)، وظهر علامتين أو أكتر في 5 من 76 مشية سليمة؛ بس نقط المفاصل عند الأطفال كانت من برنامج تاني <a href="#refs" class="ref">[CG26]</a>. أسماء أنماط المشية اختيارية لأن دقتها ضعيفة: من الجنب اتظبطت على أصحاء (بتعلّم حوالي 9% منهم غلط). واتجربت على 143 طفل بمشي مرضي: لما بتطلّع نمط بيكون غالباً في مشكلة فعلاً (سكتت صح في 97% أو أكتر)، بس بتفوّت كتير: لقطت 35% من المشي على الأصابع و48% من القرفصة الواضحة <a href="#refs" class="ref">[CG26]</a>. يعني «مفيش نمط» مش معناها إن المشي طبيعي. ده وصف حركة، مش تشخيص.</p>
   <p class="note">طريقة الحساب: اللقطات الشاذة المعزولة بتتصلّح <a href="#refs" class="ref">[CD95]</a>، وبعدين بتتنعّم بفلتر Butterworth بـ 6 هرتز <a href="#refs" class="ref">[WO95]</a>، و60 لقطة/ث أنضف. الزوايا نتيجة مش سبب <a href="#refs" class="ref">[WI87]</a>، وللمتابعة كرّر بنفس التصوير <a href="#refs" class="ref">[WH95]</a>. الأبحاث التانية متفقة مع ده: غلط الأنظمة اللي من غير ماركرز حوالي 5–6° والكاحل أضعفها <a href="#refs" class="ref">[HO25]</a> <a href="#refs" class="ref">[WR23]</a> <a href="#refs" class="ref">[CH25]</a>. وأشهر عيب في MediaPipe إنه بيبدّل اليمين بالشمال، والحل تتبّع أوتوماتيك مع تصحيح يدوي زي محرر المفاصل <a href="#refs" class="ref">[ME23]</a>.</p>
 </details>
   <details class="gd"><summary>المحددات الأساسية للمشي ومسار مركز الثقل</summary>
@@ -401,9 +403,63 @@ async function huEngine(){
     return{lm:KPT.map(n=>({x:by[n].position[0]/c.width,y:by[n].position[1]/c.height,v:by[n].score})),w:KPT.map(n=>({x:by[n].position[0],y:by[n].position[1],z:by[n].position[2]||0}))}};
   return{det,metric:false,name:'hu'};
 }
+/* ---------- second model: RTMPose-s, 26 body points (Jiang 2023, arXiv 2303.07399, Apache 2.0) ----------
+   Side view with one camera, and both cameras in 3D mode. MediaPipe finds the body and gives depth; RTMPose reads shoulders, hips, knees, ankles, heels and toes
+   from the full-resolution picture inside that box. fuseRT() then repairs left/right exchanges and rebuilds the frames. */
+let rt=null,rtErr=null;
+const RTJ=[[[11,12],[5,6]],[[23,24],[11,12]],[[25,26],[13,14]],[[27,28],[15,16]],[[29,30],[24,25]],[[31,32],[20,21]]]; // MediaPipe [left,right], RTMPose [left,right]
+const RTL=.89; // step length factor (heel to heel), same people
+const RTK=.945; // fitted on the speed of odd GPJATK people
+// metres per pixel without floor points: mid-shoulder to mid-ankle = 0.78 of height, so looking down does not change it. hb = 0.92 x height
+const rtScale=(G,H,hb)=>RTK*hb/.92*.78/med(G.map(f=>(f.lm[27].y+f.lm[28].y-f.lm[11].y-f.lm[12].y)/2*H));
+async function rtInit(){
+  const ort=await import('./lib/ort/ort.wasm.min.mjs');
+  const base=new URL('lib/ort/',location.href).href;
+  ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths={mjs:base+'ort-wasm-simd-threaded.mjs',wasm:base+'ort-wasm-simd-threaded.wasm'};
+  const bin=await b64('lib/rtmpose_s.b64.txt',0,_L('بيحمّل نموذج المفاصل الأدق…'),{got:0,tot:15209584});
+  const ses=await ort.InferenceSession.create(bin,{executionProviders:['wasm']}),inp=ses.inputNames[0];
+  const c=document.createElement('canvas');c.width=192;c.height=256;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
+  const M=[123.675,116.28,103.53],S=[58.395,57.12,57.375],N=192*256;
+  return async(src,lm,W,H)=>{
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of lm){x0=Math.min(x0,p.x*W);x1=Math.max(x1,p.x*W);y0=Math.min(y0,p.y*H);y1=Math.max(y1,p.y*H)}
+    const cx=(x0+x1)/2,cy=(y0+y1)/2;let w=(x1-x0)*1.25,h=(y1-y0)*1.25;if(w>h*.75)h=w/.75;else w=h*.75;const s=192/w;
+    x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,192,256);x.setTransform(s,0,0,s,96-cx*s,128-cy*s);x.drawImage(src,0,0,W,H);
+    const d=x.getImageData(0,0,192,256).data,a=new Float32Array(3*N);for(let i=0,j=0;i<N;i++,j+=4)for(let k=0;k<3;k++)a[k*N+i]=(d[j+k]-M[k])/S[k];
+    const o=await ses.run({[inp]:new ort.Tensor('float32',a,[1,3,256,192])}),X=o[ses.outputNames[0]],Y=o[ses.outputNames[1]],nx=X.dims[2],ny=Y.dims[2];
+    const top=(A,n,k)=>{let b=0,v=-1e9;for(let i=0;i<n;i++)if(A[k*n+i]>v){v=A[k*n+i];b=i}return b/2};
+    return RTJ.map(([,r])=>r.map(k=>({x:((top(X.data,nx,k)-96)/s+cx)/W,y:((top(Y.data,ny,k)-128)/s+cy)/H})))}}
+// left/right exchanges: shortest path over (label now, label before); cost = departure of knees, ankles, heels and toes from straight motion
+function rtSwap(R,asp){ // R[i][joint][side], width units; returns 0/1 per frame
+  const n=R.length,Z=new Array(n).fill(0);if(n<12)return Z;
+  const md=a=>{const b=[...a].sort((p,q)=>p-q);return n%2?b[n>>1]:(b[n/2-1]+b[n/2])/2},H=md(R.map(f=>Math.abs((f[3][0].y+f[3][1].y-f[0][0].y-f[0][1].y)/2)/asp))/.78||1;
+  const P=(i,s,j,k)=>R[i][j][s?1-k:k],step=(i,a,b,c)=>{let u=0;for(let j=2;j<6;j++)for(const k of[0,1]){const p=P(i-2,a,j,k),q=P(i-1,b,j,k),r=P(i,c,j,k);u+=Math.hypot(r.x-2*q.x+p.x,(r.y-2*q.y+p.y)/asp)/H}return u/8};
+  let c=[[0,.02],[.02,.02]];const bk=[];
+  for(let i=2;i<n;i++){const o=[[0,0],[0,0]],bb=[[0,0],[0,0]];
+    for(const b of[0,1])for(const z of[0,1]){const v=[0,1].map(a=>c[a][b]+step(i,a,b,z)+(b!==z?.01:0)),a=v[1]<v[0]?1:0;bb[b][z]=a;o[b][z]=v[a]+(z?.004:0)}
+    bk.push(bb);c=o}
+  let B=0,C=0,m=1e18;for(const b of[0,1])for(const z of[0,1])if(c[b][z]<m){m=c[b][z];B=b;C=z}
+  Z[n-1]=C;Z[n-2]=B;for(let i=n-1;i>=2;i--)Z[i-2]=bk[i-2][Z[i-1]][Z[i]];
+  if(Z.reduce((a,b)=>a+b,0)>n/2)for(let i=0;i<n;i++)Z[i]=1-Z[i];
+  for(let i=0;i<n;){if(!Z[i]){i++;continue}let j=i;while(j<n&&Z[j])j++;if(j-i>30)for(let k=i;k<j;k++)Z[k]=0;i=j}
+  return Z}
+function fuseRT(F,W,H){
+  if(!F.length||!F.every(f=>f.r))return F;
+  const asp=W/H,R=F.map(f=>f.r.map(j=>[...j]));
+  for(let a=0,i=1;i<=F.length;i++)if(i===F.length||F[i].t-F[i-1].t>.05){rtSwap(R.slice(a,i),asp).forEach((z,k)=>{if(z)R[a+k]=R[a+k].map(j=>[j[1],j[0]])});a=i}
+  const mid2=(p,q)=>({x:(p.x+q.x)/2,y:(p.y+q.y)/2,z:((p.z||0)+(q.z||0))/2});
+  const ks=F.filter(f=>[23,24,25,26,27,28].every(i=>f.lm[i].v>.5)).map(f=>{const a=mid2(f.w[23],f.w[24]),b=mid2(f.w[27],f.w[28]),c=mid2(f.lm[23],f.lm[24]),d=mid2(f.lm[27],f.lm[28]);return Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)/Math.hypot((c.x-d.x)*W,(c.y-d.y)*H)}).sort((a,b)=>a-b);
+  if(!ks.length)return F;const k=(ks[ks.length>>1]+ks[(ks.length-1)>>1])/2;
+  return F.map((f,i)=>{const r=R[i],lm=f.lm.map(p=>({...p})),w=f.w.map(p=>({...p})),h=mid2(r[1][0],r[1][1]);
+    let same=0,cross=0;for(const j of[2,3])for(const s of[0,1]){const p=f.lm[RTJ[j][0][s]],d=q=>Math.hypot((p.x-q.x)*W,(p.y-q.y)*H);same+=d(r[j][s]);cross+=d(r[j][1-s])}
+    RTJ.forEach(([m],j)=>{for(const s of[0,1]){const q=r[j][s],c=m[s];lm[c]={...lm[c],x:q.x,y:q.y};w[c]={x:(q.x-h.x)*W*k,y:(q.y-h.y)*H*k,z:j&&cross<same?f.w[m[1-s]].z:f.w[c].z}}});
+    const g={...f,lm,w,rt:1};delete g.r;return g})}
+const BODY=[11,12,23,24,25,26,27,28,29,30,31,32];
+const hideEnds=(M,F)=>{if(m3on)return F;const c=M.map(f=>BODY.some(j=>f.lm[j].x<.005||f.lm[j].x>.995));let a=0,b=F.length-1;while(a<=b&&c[a])a++;while(b>=a&&c[b])b--;return F.map((f,i)=>i<a||i>b?{...f,hide:true}:f)};
+const rtLive=f=>f&&f.r?{...f,lm:f.lm.map((p,i)=>{const j=RTJ.findIndex(q=>q[0].includes(i));if(j<0)return p;const q=f.r[j][RTJ[j][0].indexOf(i)];return{...p,x:q.x,y:q.y}})}:f;
 async function init(){
   try{
     try{eng=await mpEngine()}catch(e){console.warn('MediaPipe unavailable, switching to WASM engine',e);eng=await huEngine()}
+    if(eng.metric){try{rt=await rtInit()}catch(e){rtErr=e;console.warn('RTMPose unavailable',e)}}
     ready=true;say(pending?_L('جاهز'):_L('جاهز. اختار الفيديو'));
     if(pending){const f=pending;pending=null;run(f)}
   }catch(e){initErr=e;console.error(e);say(_L('النموذج ماحمّلش على الجهاز ده. ابعت الفيديو لـ Claude في الشات وهو يحلله'),e)}
@@ -421,10 +477,10 @@ $('file2').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value
 const wait=(ms)=>new Promise(r=>setTimeout(r,ms));
 function evOr(ev,ms){return new Promise(r=>{let done=false;const h=()=>{if(!done){done=true;r(true)}};vid.addEventListener(ev,h,{once:true});setTimeout(()=>{if(!done){done=true;vid.removeEventListener(ev,h);r(false)}},ms)})}
 async function seek(t){const p=evOr('seeked',4000);vid.currentTime=t;await p;if(vid.readyState<2)await evOr('canplay',2000)}
-let vfMiss=0;
+let vfMiss=0,seekMT=null;
 async function seekF(t){
   if(!vid.requestVideoFrameCallback||vfMiss>=5)return seek(t);
-  let id=0;const shown=new Promise(r=>{id=vid.requestVideoFrameCallback(()=>r(true))});
+  let id=0;seekMT=null;const shown=new Promise(r=>{id=vid.requestVideoFrameCallback((_,m)=>{seekMT=m&&m.mediaTime;r(true)})});
   await seek(t);const hit=await Promise.race([shown,wait(150).then(()=>false)]);
   if(!hit){vid.cancelVideoFrameCallback(id);vfMiss++}else vfMiss=0}
 
@@ -591,6 +647,7 @@ async function run(file,opt){
     const n=Math.floor(dur*FPS);
     let tpl=null,rp=null,e0=0,front0=$('viewSel').value==='front';
     if(eng.reset){say(_L('بيجهّز التتبّع…'));await eng.reset()}
+    let useRt=!!rt&&(m3on||(!front0&&!opt.label));let rtMs=0;const tRun=performance.now();
     for(let i=0;i<n;i++){
       const t=i/FPS;
       await seekF(Math.min(T0+t+.5/FPS,Math.max(0,(vid.duration||dur)-.001))); // middle of the frame, so the same frame is picked every run
@@ -605,7 +662,8 @@ async function run(file,opt){
         else{const m=track(g,w2,h2,tpl,rp.x,rp.y,16);if(!e0)e0=Math.max(m.e,20);if(m.e<Math.max(400,e0*4)){rp={x:m.x,y:m.y};e0=e0*.9+m.e*.1}else m.lost=true;if(fr&&!m.lost)fr.ref={x:rp.x/w2,y:rp.y/h2}}
         if(fr&&tpl&&!fr.ref&&frames.length===0)fr.ref={x:rp.x/w2,y:rp.y/h2};
       }catch(e){}
-      if(fr){fr.t=t;frames.push(fr)}draw(fr,fc);
+      if(fr&&useRt){const b=performance.now();try{fr.r=await rt(vid,fr.lm,W,H)}catch(e){console.error(e);rtErr=e;useRt=false}rtMs+=performance.now()-b}
+      if(fr){fr.t=t;if(seekMT!=null&&Math.abs(seekMT-T0-t)<.1)fr.mt=seekMT-T0;frames.push(fr)}draw(rtLive(fr),fc);
       if(rp){mark({x:rp.x/w2,y:rp.y/h2},'#4ade80')}
       bar.firstElementChild.style.width=(100*(i+1)/n)+'%';
       say(_L('بيحلل… ')+Math.round(100*(i+1)/n)+'%');
@@ -613,9 +671,11 @@ async function run(file,opt){
     }
     bar.style.display='none';
     if(frames.length<FPS*3){say(frames.length>FPS*.5?_L('الجسم باين واضح ')+fmt(frames.length/FPS,1)+_L(' ثانية بس، والأداة محتاجة 3 ثواني على الأقل (حوالي 4 خطوات أو أكتر). صوّر مشية أطول جوّه الكادر'):_L('مالقيتش جسم واضح في الفيديو. اتأكد إنك لوحدك في الكادر وجسمك كله باين والإضاءة كويسة'));return}
+    const nTr=frames.length;frames=hideEnds(frames,fuseRT(frames,W,H));
     {const tr=trimIdle(frames,front0);if(tr.cut){frames=tr.F;idleCut=tr.cut/(tr.fps||FPS)}else idleCut=0}
     raw=frames;vinfo={W,H,dur};
     out=await finish();
+    $('rtNote').hidden=useRt||!(m3on||(!front0&&!opt.label));$('rtNote').textContent=$('rtNote').hidden?'':_L('النموذج الأدق ما اشتغلش في التحليل ده، والنتيجة من MediaPipe لوحده، فدقتها أقل')+(rtErr?' ('+String(rtErr.message||rtErr).slice(0,80)+').':'.');
   }catch(e){console.error(e);$('bar').style.display='none';say(_L('حصلت مشكلة وأنا بحلل الفيديو'),e)}
   finally{busy=false;calMode=false;edMode=false;zReset();cv.style.touchAction='';$('pickL').classList.remove('off');$('pickT').textContent=_L('فيديو تاني')}
   return out;
@@ -1147,6 +1207,11 @@ function draw(f,pic){
 // pose of the video frame shown at time t: frame k was tracked in the middle of [k/FPS,(k+1)/FPS). No pose there = nothing drawn.
 let shownF=null,shownSrc=null;
 function poseAt(t,F=frames){const k=Math.floor(t*FPS+1e-3);let lo=0,hi=F.length-1;while(lo<=hi){const m=(lo+hi)>>1,d=Math.round(F[m].t*FPS)-k;if(!d)return F[m];if(d<0)lo=m+1;else hi=m-1}return null}
+// the pose at the exact time of the picture on screen: neighbours are mixed when the video has more pictures than tracked poses (60 fps phones)
+function poseMix(t,F){if(!F.length||!F.every(f=>f.mt!=null))return poseAt(t,F);
+  let lo=0,hi=F.length-1;if(t<F[0].mt-.02||t>F[hi].mt+.02)return null;while(hi-lo>1){const m=(lo+hi)>>1;if(F[m].mt<=t)lo=m;else hi=m}
+  const a=F[lo],b=F[hi],d=b.mt-a.mt;if(t<=a.mt||d<=0)return a;if(t>=b.mt)return b;if(d>.09)return t-a.mt<.02?a:b.mt-t<.02?b:null;
+  const u=(t-a.mt)/d;return{...a,hide:a.hide||b.hide,lm:a.lm.map((p,i)=>({...p,x:p.x+(b.lm[i].x-p.x)*u,y:p.y+(b.lm[i].y-p.y)*u}))}}
 // playback shows the same de-spiked, zero-lag filtered points the analysis uses, not the raw jittery ones
 function playFrames(){if(shownSrc!==frames){const n=SPK;shownF=bwFrames(frames);SPK=n;shownSrc=frames}return shownF}
 
@@ -1156,7 +1221,7 @@ $('play').onclick=async()=>{
   vid.playbackRate=.5;try{await vid.play()}catch(e){}
   $('play').textContent=_L('إيقاف');
   const F=playFrames(),stop=()=>{$('play').textContent=_L('شغّل مع الهيكل')};
-  if(vid.requestVideoFrameCallback){const cb=(_,m)=>{if(vid.paused||vid.ended)return;draw(poseAt(m.mediaTime-T0,F),vid);vid.requestVideoFrameCallback(cb)};vid.requestVideoFrameCallback(cb);
+  if(vid.requestVideoFrameCallback){const cb=(_,m)=>{if(vid.paused||vid.ended)return;draw((p=>p&&p.hide?null:p)(poseMix(m.mediaTime-T0,F)),vid);vid.requestVideoFrameCallback(cb)};vid.requestVideoFrameCallback(cb);
     const w=()=>{if(vid.paused||vid.ended)stop();else setTimeout(w,200)};w()}
   else{const loop=()=>{if(vid.paused||vid.ended){stop();return}draw(poseAt(vid.currentTime-T0,F),vid);requestAnimationFrame(loop)};loop()}
 };
@@ -1233,6 +1298,33 @@ function bwFrames(G,fc=6){
 // side view: the leg nearer the camera has higher landmark visibility (GPJATK dev set: 76/76 correct vs Vicon)
 function nearSide(F){let l=0,r=0,n=0;for(const f of F){if(!f.lm)continue;l+=f.lm[23].v+f.lm[25].v+f.lm[27].v;r+=f.lm[24].v+f.lm[26].v+f.lm[28].v;n++}
   return n&&Math.abs(l-r)/n>.03?(l>r?'l':'r'):null}
+// heel contact, side view: the heel farthest in front of the hip centre (Zeni 2008), sub-frame, within 0.25 s of the step peak of that leg.
+// Foot place = median heel position 0.10-0.25 s after contact; step length = distance between places of consecutive opposite feet
+function heelContact(G,t,W,hipX,dir,steps,mpp){
+  const d={};for(const[s,j]of[['l',29],['r',30]])d[s]=smooth(G.map((f,i)=>dir*(f.lm[j].x-hipX[i])*W),1);
+  const E=[];
+  for(const st of steps){const y=d[st.lead];let b=-1;for(let i=0;i<y.length;i++)if(Math.abs(t[i]-st.t)<=.25&&(b<0||y[i]>y[b]))b=i;
+    if(b<1||b>y.length-2)continue;
+    const c=y[b-1]-2*y[b]+y[b+1],o=c<0?Math.max(-.5,Math.min(.5,.5*(y[b-1]-y[b+1])/c)):0,tc=t[b]+o*(t[b+1]-t[b-1])/2;
+    const j=st.lead==='l'?29:30,x=G.filter((f,i)=>t[i]>=tc+.1&&t[i]<=tc+.25).map(f=>f.lm[j].x*W);
+    E.push({t:tc,lead:st.lead,k:steps.indexOf(st),x:x.length>=3?med(x):NaN})}
+  const iv={r:[],l:[]},len=[];
+  for(let i=1;i<E.length;i++){const a=E[i-1],b=E[i];if(b.k!==a.k+1||a.lead===b.lead)continue;
+    if(b.t-a.t<1.5)iv[b.lead].push(b.t-a.t);if(!isNaN(a.x)&&!isNaN(b.x))len.push(dir*(b.x-a.x)*mpp)}
+  const n=E.length,mk=E.reduce((a,e)=>a+e.k,0)/n,mt=E.reduce((a,e)=>a+e.t,0)/n;let u=0,v=0;for(const e of E){u+=(e.k-mk)*(e.t-mt);v+=(e.k-mk)**2}
+  return{stR:med(iv.r),stL:med(iv.l),len:len.length>=3?med(len):NaN,cad:n>=4&&u>0?60*v/u:NaN,ev:E.map(e=>({t:e.t,lead:e.lead}))}}
+// cadence, side view: slope of step number on the moments the ankles pass each other, one moment per step
+// (middle of the first and last zero crossing of the ankle separation between two peaks); too few crossings -> peak-based cadence
+function crossCadence(sg,t,steps,fallback){
+  if(steps.length<4)return fallback;
+  const E=[];
+  for(let s=0;s+1<steps.length;s++){let a=NaN,b=NaN;
+    for(let i=1;i<sg.length;i++)if(sg[i-1]*sg[i]<0){const x=t[i-1]+(t[i]-t[i-1])*sg[i-1]/(sg[i-1]-sg[i]);if(x>steps[s].t&&x<steps[s+1].t){if(isNaN(a))a=x;b=x}}
+    if(!isNaN(a))E.push([s,(a+b)/2])}
+  const n=E.length;if(n<3)return fallback;
+  const ms=E.reduce((a,e)=>a+e[0],0)/n,mt=E.reduce((a,e)=>a+e[1],0)/n;
+  let u=0,v=0;for(const[s,x]of E){u+=(s-ms)*(x-mt);v+=(s-ms)**2}
+  return u>0?60*v/u:fallback}
 function analyze(F,view,W,H,dur,hcm,cal){
   const front=view==='front';
   const ok=f=>[23,24,25,26,27,28].every(i=>f.lm[i].v>.5);
@@ -1262,7 +1354,7 @@ function analyze(F,view,W,H,dur,hcm,cal){
   const fR=fpa('r'),fL=fpa('l');
   // ---- spatiotemporal from the image (more robust than estimated depth) ----
   const hb=((hcm>=90&&hcm<=220)?hcm:170)/100*0.92; // nose-to-heel height in metres
-  const hp=smooth(G.map(f=>((f.lm[29].y+f.lm[30].y)/2-f.lm[0].y)*H),5);
+  const hp=smooth(G.map(f=>((f.lm[29].y+f.lm[30].y)/2-f.lm[0].y)*H),5),rtS=!front&&!!G[0].rt;
   const ma=(a,k)=>a.map((_,i)=>{let s=0,n=0;for(let j=Math.max(0,i-k);j<=Math.min(a.length-1,i+k);j++){s+=a[j];n++}return s/n});
   const fps=G.length>1?(G.length-1)/(t[t.length-1]-t[0]):FPS;
   const raw=G.map((f,i)=>front?((f.lm[27].y-f.lm[28].y)*H)/hp[i]:((f.lm[27].x-f.lm[28].x)*W)/hp[i]);
@@ -1274,12 +1366,14 @@ function analyze(F,view,W,H,dur,hcm,cal){
   const hipX=G.map(f=>(f.lm[23].x+f.lm[24].x)/2),dir=Math.sign(hipX[hipX.length-1]-hipX[0])||1;
   const steps=ex.map(e=>{const f=G[e.i],k=hb/hp[e.i];
     const lead=front?(e.s>0?'l':'r'):((e.s>0)===(dir>0)?'l':'r');
-    const kl=!front&&cal?cal.k:k; // side view + floor calibration: metres per pixel from the two floor points
+    const kl=!front&&cal?cal.k:k*(G[0].rt?RTL:1); // side view + floor calibration: metres per pixel from the two floor points
     return{t:t[e.i],lead,width:Math.abs(f.lm[29].x-f.lm[30].x)*W*k,len:Math.abs(f.lm[29].x-f.lm[30].x)*W*kl}});
   const iv={r:[],l:[]};
   for(let i=1;i<steps.length;i++){const d=steps[i].t-steps[i-1].t;if(d<1.5)iv[steps[i].lead].push(d)}
-  const cadence=steps.length>=3?(steps.length-1)/(steps[steps.length-1].t-steps[0].t)*60:NaN;
-  const stR=med(iv.r),stL=med(iv.l);
+  const cadPk=steps.length>=3?(steps.length-1)/(steps[steps.length-1].t-steps[0].t)*60:NaN;
+  const cadence=!rtS?cadPk:crossCadence(sg,t,steps,cadPk);
+  const hc=!rtS?null:heelContact(G,t,W,hipX,dir,steps,cal?cal.k:rtScale(G,H,hb));
+  const stR=hc&&!isNaN(hc.stR)?hc.stR:med(iv.r),stL=hc&&!isNaN(hc.stL)?hc.stL:med(iv.l);
   let stepLen,speed,width=NaN;
   if(front){
     const fpx=Math.hypot(W,H)/1.66; // typical phone main camera (~26 mm equivalent)
@@ -1289,9 +1383,10 @@ function analyze(F,view,W,H,dur,hcm,cal){
     speed=den?Math.abs(num/den):NaN;stepLen=speed/(cadence/60);
     width=med(steps.map(s=>s.width))*100;
   }else{
-    stepLen=med(steps.map(s=>s.len));speed=stepLen*cadence/60;
-    if(cal&&t.length>10){const X=hipX.map(x=>x*W*cal.k),n=X.length,mt=t.reduce((a,b)=>a+b,0)/n,mx=X.reduce((a,b)=>a+b,0)/n;
+    stepLen=med(steps.map(s=>s.len));speed=stepLen*cadPk/60;
+    if((cal||rtS)&&t.length>10){const X=hipX.map(x=>x*W*(cal?cal.k:rtScale(G,H,hb))),n=X.length,mt=t.reduce((a,b)=>a+b,0)/n,mx=X.reduce((a,b)=>a+b,0)/n;
       let num=0,den=0;for(let i=0;i<n;i++){num+=(t[i]-mt)*(X[i]-mx);den+=(t[i]-mt)**2}const v=den?Math.abs(num/den):NaN;if(v>0&&v<4)speed=v}
+    if(hc&&!isNaN(hc.len))stepLen=hc.len;
   }
   // stance = the foot is still on the floor (heel or toe not moving in the image)
   const still=(he,to)=>{const sp=[he,to].map(j=>{const x=smooth(G.map(f=>f.lm[j].x*W),1),y=smooth(G.map(f=>f.lm[j].y*H),1);return x.map((_,i)=>i?Math.hypot(x[i]-x[i-1],y[i]-y[i-1])/hp[i]*fps:NaN)});
@@ -1407,7 +1502,7 @@ function analyze(F,view,W,H,dur,hcm,cal){
   const feat={headDown,pdrop,leanS,latRange,hipPk,stPitch,icPitch,hLift,circ,cross,widthW,stepCV,nIv:allIv.length,kLR,lurch,heelRise};
   return{view,dur,n:F.length,good:G.length,t,kR,kL,
     kneePk:{r:q(kR,.95),l:q(kL,.95)},kneeMin:{r:q(kR,.05),l:q(kL,.05)},
-    fpa:{r:fR,l:fL},steps:steps.length,ev:steps.map(s=>({t:s.t,lead:s.lead})),cadence,stR,stL,width,stepLen,speed,stance,dsup,ssup,
+    fpa:{r:fR,l:fL},steps:steps.length,ev:steps.map(s=>({t:s.t,lead:s.lead})),cadence,hc,rt:rtS,stR,stL,width,stepLen,speed,stance,dsup,ssup,
     com,curve,pelvRange,pelvMean:med(pelv),shouMean:med(shou),latLean:med(lat),fwdLean:med(fwd),arm:{r:aR,l:aL},feat,near:front?null:nearSide(F)};
 }
 
@@ -1715,7 +1810,7 @@ function patterns(R,N){
      crit(ok(R.fwdLean)?R.fwdLean<(sv?-2:0):null,_L('الجذع معدول أو راجع لورا شوية بدل ما يميل لقدّام')),
      crit(front?(R.fpa.r.val>12&&R.fpa.l.val>12):null,_L('القدمين لافّين لبرّه في الجنبين (')+dg(R.fpa.r.val)+_L(' و')+dg(R.fpa.l.val)+')'),
      crit(front?wide:null,_L('القاعدة عريضة')),
-     crit(ok(zC)?zC<(sv?-4.2:-1.5):null,_L('الإيقاع أقل من الطبيعي (')+fmt(R.cadence)+_L(' خطوة/دقيقة)')),
+     crit(ok(zC)?zC<(sv?(R.rt?-4.7:-4.2):-1.5):null,_L('الإيقاع أقل من الطبيعي (')+fmt(R.cadence)+_L(' خطوة/دقيقة)')),
      // double support not used: the tool overestimates it on phone video
      crit(ok(F.stepCV)?F.stepCV>=(sv?41:10):null,_L('الخطوات مش منتظمة (تذبذب ')+fmt(F.stepCV)+_L('%)، زي اللي بيمشي مش شايف'))];
     const m=c.filter(x=>x.c===true).length;
@@ -1775,16 +1870,21 @@ const kneeHTML=K=>'<div class="card pat" style="grid-column:1/-1">'+_L('<h3>تن
   +_L('<p class="note">تنبيه منفصل، مابيدخلش في درجة الانحراف، ومش تشخيص. في الاختبار ظهر في مشية واحدة من 76 مشية سليمة، بس ممكن يفوّت ركب متيبسة لأن الحالات دي كانت قليلة في البيانات، فعدم ظهوره مش معناه إن الركبة سليمة <a href="#refs" class="ref">[CG26]</a> <a href="#refs" class="ref">[GPJ]</a>.</p>')+'</div>';
 const kneePlain=K=>_L('تنبيه منفصل: أقصى ثني للركبة ')+kneeSide(K)+_L(' في الأرجحة ')+fmt(K.v)+'° ('+_L('أقل من ')+KNEELOW+_L('°). مش داخل في درجة الانحراف، ومش تشخيص [CG26، GPJ]');
 const devLim=id=>{const[lo,hi]=DEVL[id];return lo===-Infinity?_L('أقل من ')+dg(hi):_L('من ')+dg(lo)+_L(' لـ ')+dg(hi)};
-const devMean=D=>D.n>=2?_L('علامتين أو أكتر برّه الطبيعي ظهروا في 5 بس من 76 مشية سليمة، فغالباً المشية دي بعيدة عن الطبيعي وتستاهل فحص.'):D.n===1?_L('علامة واحدة برّه الطبيعي بتظهر في حوالي 1 من كل 5 مشيات سليمة، فكرّر التصوير قبل ما تعتمد عليها.'):_L('مفيش علامة منهم برّه الطبيعي. ده مش تأكيد إن المشي سليم، لأن الأداة بتقيس 4 علامات بس في رجل واحدة.');
+const devMean=D=>devEdge(D)?_L('علامة واحدة بس، وعلى الحد: عدّت الحد بفرق صغير ممكن يطلع عادي بين تصويرة والتانية لنفس الشخص. صوّر تاني، وماتعتبرهاش انحراف إلا لو اتكررت.'):D.n>=2?_L('علامتين أو أكتر برّه الطبيعي ظهروا في 5 بس من 76 مشية سليمة، فغالباً المشية دي بعيدة عن الطبيعي وتستاهل فحص.'):D.n===1?_L('علامة واحدة برّه الطبيعي بتظهر في حوالي 1 من كل 5 مشيات سليمة، فكرّر التصوير قبل ما تعتمد عليها.'):_L('مفيش علامة منهم برّه الطبيعي. ده مش تأكيد إن المشي سليم، لأن الأداة بتقيس 4 علامات بس في رجل واحدة.');
+/* margin = about one SD between walks of the same healthy person (152 GPJATK walks, two models): knee at contact 3.6, knee in stance 2.1, hip 3.5 deg.
+   The foot angle varies far more (9.5), so its margin is kept small on purpose. Wording only: the count and DEVL do not use it. */
+const DEVB={foot:4,kic:4,kst:2,hip:4};
+const devEdge=D=>{if(!D||D.n!==1)return null;const s=D.signs.find(s=>s.st&&s.st!=='ok'),[lo,hi]=DEVL[s.id],d=s.st==='lo'?lo-s.v:s.v-hi;return d<=DEVB[s.id]?{id:s.id,d}:null};
+const devSay=(D,s)=>{const e=devEdge(D);return devTxt(s.id,s.st)+(e&&e.id===s.id?_L('، بس على الحد: صوّر تاني'):'')};
 const devHead=D=>_L('درجة انحراف المشية عن الطبيعي: ')+D.n+_L(' من ')+D.m;
 function devHTML(D){
   if(!D)return _L('<div class="card pat" style="grid-column:1/-1"><h3>درجة انحراف المشية عن الطبيعي</h3><p class="note" style="margin:0">ماتحسبتش: محتاجة 4 خطوات واضحة على الأقل من الجنب، والقدم والركبة والفخذ باينين.</p></div>');
   return'<div class="card pat'+(D.n<2?' ok':'')+'" style="grid-column:1/-1">'+_L('<h3>درجة انحراف المشية عن الطبيعي</h3>')+'<div class="pair"><div>'+D.n+_L(' من ')+D.m+_L('<small>علامات برّه الطبيعي، الرجل ')+(D.side==='r'?_L('اليمين'):_L('الشمال'))+'</small></div></div><p style="margin:6px 0">'+devMean(D)+'</p>'
     +_L('<table class="phT"><tr><th>العلامة</th><th>القياس</th><th>الحدود</th><th>النتيجة</th></tr>')
-    +D.signs.map(s=>'<tr><td>'+devName(s.id)+'</td><td>'+dg(s.v)+'</td><td>'+devLim(s.id)+'</td><td>'+(!s.st?_L('ماتقاستش'):s.st==='ok'?flag(true,_L('جوّه الحدود')):flag(false,'',devTxt(s.id,s.st)))+'</td></tr>').join('')+'</table>'
+    +D.signs.map(s=>'<tr><td>'+devName(s.id)+'</td><td>'+dg(s.v)+'</td><td>'+devLim(s.id)+'</td><td>'+(!s.st?_L('ماتقاستش'):s.st==='ok'?flag(true,_L('جوّه الحدود')):flag(false,'',devSay(D,s)))+'</td></tr>').join('')+'</table>'
     +_L('<p class="note">تقدير مبدئي، مش تشخيص. عدد العلامات مشي مع تقييم المتخصصين لـ 69 طفل بمشي مرضي (ارتباط 0.74، و0.70 من مقطع واحد)، بس نقط المفاصل هناك كانت من برنامج تاني، ولسه ما اتجربش على مرضى بفيديو موبايل. وفي حوالي 1 من كل 11 مقطع بانحراف واضح ما ظهرتش ولا علامة. المشي البطيء ممكن يقلّل رفع الفخذ <a href="#refs" class="ref">[CG26]</a> <a href="#refs" class="ref">[GPJ]</a>.</p>')
     +farNote({far:D.side==='r'?'l':'r'})+'</div>'}
-function devPlain(D){return devHead(D)+_L(' (الرجل ')+(D.side==='r'?_L('اليمين'):_L('الشمال'))+_L('، القريبة من الكاميرا)')+D.signs.map(s=>'\n  - '+devName(s.id)+': '+fmt(s.v)+'° ('+(!s.st?_L('ماتقاستش'):s.st==='ok'?_L('جوّه الحدود'):devTxt(s.id,s.st))+')').join('')+'\n  '+devMean(D)+_L(' تقدير مبدئي، مش تشخيص [CG26، GPJ]')}
+function devPlain(D){return devHead(D)+_L(' (الرجل ')+(D.side==='r'?_L('اليمين'):_L('الشمال'))+_L('، القريبة من الكاميرا)')+D.signs.map(s=>'\n  - '+devName(s.id)+': '+fmt(s.v)+'° ('+(!s.st?_L('ماتقاستش'):s.st==='ok'?_L('جوّه الحدود'):devSay(D,s))+')').join('')+'\n  '+devMean(D)+_L(' تقدير مبدئي، مش تشخيص [CG26، GPJ]')}
 /* ---------- medical history: read ONLY here, after every number has been computed; it never feeds a measurement ----------
    e = signs the condition may produce (lo / hi / any), taken from the pattern references of this tool. */
 const HX={
@@ -1844,10 +1944,10 @@ function render(R){VS='ok';
   const sd=Math.abs(R.stR-R.stL)/((R.stR+R.stL)/2)*100;
   const fcat=v=>!(v>0)?'':v<.4?_L('مشي جوّه البيت بس (أقل من 0.4 م/ث)'):v<=.8?_L('مشي محدود برّه البيت (0.4–0.8 م/ث)'):_L('مشي برّه البيت من غير قيود (أكتر من 0.8 م/ث)');
   VS=(front?'nt':'ok');C.push(card(_L('سرعة المشي'),'<div class="pair"><div>'+fmt(R.speed,2)+_L('<small>متر/ثانية</small></div></div>'),rflag(rS)+nTxt(N&&N.speed,_L(' م/ث'),2)+(R.speed>0?_L('<p class="note">التصنيف الوظيفي بالسرعة: ')+fcat(R.speed)+_L(' <a href="#refs" class="ref">[BN19]</a>. التصنيف ده اتعمل على مرضى جلطة كبار، فاستخدمه للكبار بس. والتحسن اللي له معنى بين تحليلين حوالي 0.06 م/ث (صغير) لـ 0.14 م/ث (كبير)، بس خطأ الموبايل ممكن يبقى قريب من كده، فقارن فيديوهات متصوّرة بنفس الطريقة.</p>'):'')+(front?_L('<p class="note">من التصوير من قدّام بتبقى أقل دقة. أدق لو صوّرت من الجنب.</p>'):'')));
-  VS=(front?'nt':'weak');C.push(card(_L('طول الخطوة'),'<div class="pair"><div>'+fmt(R.stepLen*100)+_L('<small>سم</small></div></div>'),rflag(rL)+(N&&N.step?nTxt({...N.step,m:N.step.m*100,sd:N.step.sd*100},_L(' سم'),0,100):'')+(hcm?'':_L('<p class="note">دخّل طولك عشان الرقم ده يبقى أدق.</p>'))));
-  VS=(front?'nt':'ok');C.push(card(_L('الإيقاع (Cadence)'),'<div class="pair"><div>'+fmt(R.cadence)+_L('<small>خطوة/دقيقة</small></div><div>')+R.steps+_L('<small>خطوة اتحسبت</small></div></div>'),rflag(rC)+(isNaN(sd)?'':flag(sd<=6,_L('زمن الخطوة متساوي بين الرجلين'),_L('خطوة رجل أطول بـ ')+fmt(sd)+'%'))+nTxt(N&&N.cad,'')));
+  VS=(front?'nt':R.hc&&!isNaN(R.hc.len)?'ok':'weak');C.push(card(_L('طول الخطوة'),'<div class="pair"><div>'+fmt(R.stepLen*100)+_L('<small>سم</small></div></div>'),rflag(rL)+(N&&N.step?nTxt({...N.step,m:N.step.m*100,sd:N.step.sd*100},_L(' سم'),0,100):'')+(hcm?'':_L('<p class="note">دخّل طولك عشان الرقم ده يبقى أدق.</p>'))));
+  VS=(front?'nt':'ok');C.push(card(_L('الإيقاع (Cadence)'),'<div class="pair"><div>'+fmt(R.cadence)+_L('<small>خطوة/دقيقة</small></div><div>')+R.steps+_L('<small>خطوة اتحسبت</small></div></div>'),rflag(rC)+(isNaN(sd)?'':flag(sd<=6,_L('زمن الخطوة متساوي بين الرجلين'),_L('خطوة رجل أطول بـ ')+fmt(sd)+'%'))+(R.hc&&!isNaN(R.hc.cad)&&Math.abs(R.hc.cad/R.cadence-1)>.05?flag(false,'',_L('الكادنس من مرور القدمين ومن ملامسة الكعب مختلفين بأكتر من 5%. راجع الفيديو أو صوّر تاني.')):'')+nTxt(N&&N.cad,'')));
   VS=(front?'nt':'ok');lp(_L('سرعة المشي: ')+fmt(R.speed,2)+_L(' م/ث')+nPlain(N&&N.speed,_L(' م/ث'),2)+(R.speed>0&&R.age>=18?_L('؛ التصنيف الوظيفي: ')+fcat(R.speed)+' [BN19]':''));
-  VS=(front?'nt':'weak');lp(_L('طول الخطوة: ')+fmt(R.stepLen*100)+_L(' سم')+(N&&N.step?nPlain({...N.step,m:N.step.m*100,sd:N.step.sd*100},_L(' سم'),0,100):''));
+  VS=(front?'nt':R.hc&&!isNaN(R.hc.len)?'ok':'weak');lp(_L('طول الخطوة: ')+fmt(R.stepLen*100)+_L(' سم')+(N&&N.step?nPlain({...N.step,m:N.step.m*100,sd:N.step.sd*100},_L(' سم'),0,100):''));
   VS=(front?'nt':'ok');lp(_L('الإيقاع: ')+fmt(R.cadence)+_L(' خطوة/دقيقة')+nPlain(N&&N.cad,'')+_L('، زمن الخطوة يمين ')+fmt(R.stR,2)+_L('ث وشمال ')+fmt(R.stL,2)+_L('ث'));
   // gait cycle phases
   const rR=rate(R.stance.r,N&&N.stance),rLs=rate(R.stance.l,N&&N.stance),rD=rate(R.dsup,N&&N.ds);

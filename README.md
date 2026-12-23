@@ -1,9 +1,10 @@
 # Smartphone gait analysis tool (static web version)
 
 Runs entirely in the web browser. Video never leaves the user's device and no account or AI credit is needed.
-Pose tracking: MediaPipe Tasks Vision 0.10.14, pose_landmarker_full (float16), bundled in lib/ (Apache License 2.0, Google LLC).
+Pose tracking: MediaPipe Tasks Vision 0.10.14, pose_landmarker_full (float16) (Apache License 2.0, Google LLC), together with RTMPose-s, 26 body points (Apache License 2.0, OpenMMLab), run with onnxruntime-web (MIT, Microsoft). All files are bundled in lib/. If RTMPose cannot run, the page says so and uses MediaPipe alone with the earlier calculations.
 
-Version: identical to the Claude artifact version 1797941524-bccc (2026-12-22). The validation against Vicon (GPJATK dataset) was run with the same tracking runtime and model files (checksums in CHECKSUMS.txt).
+Version: identical to the Claude artifact version 1798050316-3ce0 (2026-12-23), two pose models. Side view: cadence from the moments the ankles pass each other; step length and step time from heel contact. Checked against Vicon (GPJATK dataset, healthy adults) with the same model files (checksums in CHECKSUMS.txt).
+The earlier version with one pose model (artifact 1797941524-bccc) is kept under the tag `single-model-1797941524`.
 
 The optional "ask Claude" box appears only inside claude.ai; here use "Copy report" and paste it into any assistant.
 The fallback engine (Human/BlazePose) of the claude.ai version is not included.
@@ -14,4 +15,4 @@ Validity: see the validation report. Measures not yet validated are hidden by de
 
 ## Licence
 
-The tool's own code and text: CC BY-NC 4.0 (see LICENSE). MediaPipe files in lib/: Apache License 2.0 (see THIRD_PARTY_NOTICES.txt).
+The tool's own code and text: CC BY-NC 4.0 (see LICENSE). MediaPipe and RTMPose files in lib/: Apache License 2.0; lib/ort: MIT (see THIRD_PARTY_NOTICES.txt).
