@@ -39,6 +39,7 @@ header p{margin:6px 0 0;opacity:.85;max-width:60ch}
 <p id="rtNote" role="status" hidden></p>
 <p id="rtLoad" class="note" hidden></p>
 <p style="font-size:13px">MediaPipe Pose (Google, Apache 2.0) + RTMPose-s (Jiang et al. 2023, OpenMMLab, Apache 2.0). onnxruntime-web: Microsoft (MIT).</p>
+<p id="ver" style="font-size:13px"></p>
 <p id="err" hidden style="font-size:13px;opacity:.8;margin-top:6px;direction:ltr;text-align:right"></p>
 </div></header>
 
@@ -334,7 +335,7 @@ import {FilesetResolver,PoseLandmarker} from './lib/vision_bundle.mjs';
 const $=id=>document.getElementById(id);
 
 let LANG=(()=>{try{return localStorage.getItem('gait-lang')||'en'}catch(e){return'en'}})();
-const I18N=await fetch('lib/en.json').then(r=>r.ok?r.json():null).catch(()=>null)||{EN:{},SE:{},GE:''};const EN=I18N.EN;if(!I18N.GE)LANG='ar';
+const I18N=await fetch('lib/en.json?v=2026-12-23.2').then(r=>r.ok?r.json():null).catch(()=>null)||{EN:{},SE:{},GE:''};const EN=I18N.EN;if(!I18N.GE)LANG='ar';
 const _L=s=>LANG==='en'&&EN[s]!=null?EN[s]:s;
 const SE=I18N.SE,GE=I18N.GE;
 let guideEN=null;const tnOrig=new Map(),atOrig=[];
@@ -379,8 +380,11 @@ async function getFile(url,note,stall){
   await keep(url,u);return u}
 const b64=(url,size,label,acc)=>getFile(url,k=>{acc.got+=k;say(label+' '+Math.min(99,Math.round(acc.got/acc.tot*100))+'%')});
 /* engine 1: MediaPipe Pose Landmarker (needs WebGL) */
+const hasGL2=()=>{for(const f of[()=>document.createElement('canvas'),()=>new OffscreenCanvas(1,1)])try{const g=f().getContext('webgl2');if(g){const x=g.getExtension('WEBGL_lose_context');x&&x.loseContext();return true}}catch(e){}return false};
+const devLine=()=>((navigator.userAgent.match(/(Firefox|Edg|OPR|MiuiBrowser|SamsungBrowser|Chrome|Version)\/[\d.]+/g)||[]).join(' '))+(navigator.deviceMemory?' '+navigator.deviceMemory+'GB':'');
 async function mpEngine(){
-  const model=await b64('lib/pose_model.b64.txt',0,_L('بيحمّل نموذج تتبّع الجسم…'),{got:0,tot:12530932});
+  if(!hasGL2())throw Object.assign(new Error('no WebGL2'),{gl:true});
+  const getModel=()=>b64('lib/pose_model.b64.txt',0,_L('بيحمّل نموذج تتبّع الجسم…'),{got:0,tot:12530932});let model=await getModel();
   say(_L('بيجهّز النموذج…'));
   // Each step gets a time limit so a stuck phone GPU or a slow network never leaves the page waiting forever.
   const lim=(p,ms,what)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error(what+' timeout')),ms))]);
@@ -388,45 +392,28 @@ async function mpEngine(){
   // A fresh landmarker per video + timestamps from the video clock (not the wall clock):
   // MediaPipe's tracking and landmark smoothing depend on both, so this makes the same video give the same result every time.
   let dg='GPU';
-  const mk=()=>PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetBuffer:model.slice(),delegate:dg},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
-  let lm=null,ts=0;
-  const reset=async()=>{try{lm.close()}catch(e){}lm=await mk();ts=0};
-  const det=async(c,t)=>{ts=t!=null?Math.max(ts+1,Math.round(t*1000)+1):ts+33;const r=lm.detectForVideo(c,ts);
+  const OPT={runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5};
+  const mk=async()=>{const m=model?model.slice():await getModel();return PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetBuffer:m,delegate:dg},...OPT})};
+  let lm=null,ts=0,base=0;
+  const drop=()=>{const o=lm;lm=null;try{o&&o.close()}catch(e){}};
+  const reset=async()=>{if(lm){await lm.setOptions(OPT);base=ts+1000}else{for(let k=0;;k++)try{lm=await mk();break}catch(e){if(k>1)throw e;await wait(700)}base=0}ts=base};
+  const det=async(c,t)=>{ts=t!=null?Math.max(ts+1,base+Math.round(t*1000)+1):ts+33;const r=lm.detectForVideo(c,ts);
     if(!(r&&r.landmarks&&r.landmarks[0]&&r.worldLandmarks&&r.worldLandmarks[0]))return null;
     return{lm:r.landmarks[0].map(p=>({x:p.x,y:p.y,v:p.visibility??1})),w:r.worldLandmarks[0].map(p=>({x:p.x,y:p.y,z:p.z}))}};
   const t=document.createElement('canvas');t.width=64;t.height=64;t.getContext('2d').fillRect(0,0,64,64);
   try{lm=await lim(mk(),30000,'gpu');await lim(det(t),30000,'gpu')} // fails or hangs here if WebGL is missing or broken
   catch(e){console.warn('GPU delegate failed, using CPU',e);dg='CPU';say(_L('كارت الشاشة مش متاح، بشغّل النموذج على المعالج (أبطأ شوية)…'));
-    try{lm&&lm.close()}catch(_){}lm=await lim(mk(),60000,'cpu');await lim(det(t),60000,'cpu')}
-  await reset();
-  const toCpu=async()=>{if(dg==='CPU')return false;dg='CPU';await reset();return true};
-  return{det,reset,toCpu,metric:true,name:'mp'};
-}
-/* engine 2: Human BlazePose on plain WebAssembly (no WebGL) */
-async function huEngine(){
-  const acc={got:0,tot:8452272+7905144},mem={};
-  const [a,b]=await Promise.all([b64('lib/models/blazepose-full.bin.b64.txt',0,_L('بيحمّل النموذج البديل…'),acc),b64('lib/models/blazepose-detector.bin.b64.txt',0,_L('بيحمّل النموذج البديل…'),acc)]);
-  mem['blazepose-full.bin']=a.buffer;mem['blazepose-detector.bin']=b.buffer;
-  const rf=window.fetch.bind(window);
-  window.fetch=(u,o)=>{const k=String(u&&u.url||u).split('/').pop().split('?')[0];return mem[k]?Promise.resolve(new Response(mem[k].slice(0),{status:200})):rf(u,o)};
-  say(_L('بيجهّز النموذج البديل…'));
-  const {Human}=await import('./lib/human.esm.js');
-  const base=new URL('lib/',location.href).href;
-  const h=new Human({backend:'wasm',wasmPath:base+'tfwasm/',modelBasePath:base+'models/',debug:false,async:true,warmup:'none',cacheSensitivity:0,
-    filter:{enabled:false},face:{enabled:false},hand:{enabled:false},object:{enabled:false},gesture:{enabled:false},segmentation:{enabled:false},
-    body:{enabled:true,modelPath:'blazepose-full.json',detector:{enabled:false,modelPath:''},minConfidence:0,maxDetected:1,skipFrames:0,skipTime:0}});
-  await h.load();
-  const det=async c=>{const r=await h.detect(c);const b=r&&r.body&&r.body[0];if(!b||!b.keypoints)return null;
-    const by={};for(const k of b.keypoints)by[k.part]=k;if(!KPT.every(n=>by[n]))return null;
-    return{lm:KPT.map(n=>({x:by[n].position[0]/c.width,y:by[n].position[1]/c.height,v:by[n].score})),w:KPT.map(n=>({x:by[n].position[0],y:by[n].position[1],z:by[n].position[2]||0}))}};
-  return{det,metric:false,name:'hu'};
+    drop();lm=await lim(mk(),60000,'cpu');await lim(det(t),60000,'cpu')}
+  await reset();model=null;
+  const toCpu=()=>{if(dg==='CPU')return false;dg='CPU';drop();return true};
+  return{det,reset,drop,toCpu,metric:true,name:'mp'};
 }
 /* ---------- second model: RTMPose-s, 26 body points (Jiang 2023, arXiv 2303.07399, Apache 2.0) ----------
    Side view with one camera, and both cameras in 3D mode. MediaPipe finds the body and gives depth; RTMPose reads shoulders, hips, knees, ankles, heels and toes
    from the full-resolution picture inside that box. fuseRT() then repairs left/right exchanges and rebuilds the frames. */
 let rt=null,rtErr=null,stage='';
-const rtOff=async e=>{rtDead=true;rtErr=e;const f=rt;rt=null;try{f&&await f.free()}catch(_){}};
-const TOOLV='2026-12-23';
+const rtOff=async e=>{rtDead=true;rtErr=e;await rtFree()};
+const TOOLV='2026-12-23.2';
 // first lines of the report text: tool version, which models made the numbers, and a warning when the second model failed
 const calcLine=(R,front)=>_L('نسخة الأداة ')+TOOLV+(R.rt2?_L(' • الحساب: النموذجين مع بعض (MediaPipe + RTMPose)'):_L(' • الحساب: MediaPipe لوحده')+(front?'':_L(' بالحساب القديم')))+(!R.rt2&&rtErr?'\n'+_L('تنبيه: ')+_L('النموذج الأدق ما اشتغلش في التحليل ده، والنتيجة من MediaPipe لوحده، فدقتها أقل')+' ('+String(rtErr.message||rtErr).slice(0,80).replace(/[<&]/g,' ')+').':'')+'\n';
 const RTJ=[[[11,12],[5,6]],[[23,24],[11,12]],[[25,26],[13,14]],[[27,28],[15,16]],[[29,30],[24,25]],[[31,32],[20,21]]]; // MediaPipe [left,right], RTMPose [left,right]
@@ -437,7 +424,24 @@ const rtScale=(G,H,hb)=>RTK*hb/.92*.78/med(G.map(f=>(f.lm[27].y+f.lm[28].y-f.lm[
 const rtSay=t=>{const e=$('rtLoad');e.textContent=t;e.hidden=!t};
 let rtP=null,rtDead=false;
 // starts after the page is ready; an analysis that needs the second model waits for it. A failed download is tried again with the next video
+// only stores the files on the device, without opening the model
+const rtFetch=async()=>{let got=0;const note=k=>{got+=k;rtSay(_L('بيحمّل النموذج الأدق في الخلفية، مرة واحدة على الجهاز ده… ')+Math.min(99,Math.round(got/30058436*100))+'%')};
+  try{await getFile('lib/rtmpose_s.b64.txt',note,60000);await getFile('lib/ort/ort-wasm-simd-threaded.wasm',note,60000)}catch(e){console.warn(e)}finally{rtSay('')}};
 const rtLoad=()=>rtP||(rtP=(async()=>{try{const f=await rtInit();rtErr=null;rt=f}catch(e){rtErr=e;rtP=null;console.warn('RTMPose unavailable',e)}finally{rtSay('')}})());
+let cropX=null;
+// the body box of one frame as 192 x 256 RGB
+function rtCrop(src,lm,W,H){
+  if(!cropX){const c=document.createElement('canvas');c.width=192;c.height=256;cropX=c.getContext('2d',{willReadFrequently:true});cropX.imageSmoothingQuality='high'}
+  const x=cropX;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of lm){x0=Math.min(x0,p.x*W);x1=Math.max(x1,p.x*W);y0=Math.min(y0,p.y*H);y1=Math.max(y1,p.y*H)}
+  const cx=(x0+x1)/2,cy=(y0+y1)/2;let w=(x1-x0)*1.25,h=(y1-y0)*1.25;if(w>h*.75)h=w/.75;else w=h*.75;const s=192/w;
+  x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,192,256);x.setTransform(s,0,0,s,96-cx*s,128-cy*s);x.drawImage(src,0,0,W,H);
+  const q=x.getImageData(0,0,192,256).data,d=new Uint8Array(192*256*3);for(let i=0,j=0;i<q.length;i+=4){d[j++]=q[i];d[j++]=q[i+1];d[j++]=q[i+2]}
+  return{d,s,cx,cy,W,H}}
+// Little memory (4 GB or less, or a failure on this device before): the two models are never in memory together.
+// The first one follows the whole video and keeps the crops, then it is released and the second one reads the crops.
+let low=(navigator.deviceMemory||8)<=4;try{low=low||localStorage.getItem('gait-low')==='1'}catch(e){}
+const goLow=()=>{low=true;try{localStorage.setItem('gait-low','1')}catch(e){}};
+const rtFree=async()=>{const f=rt;rt=null;rtP=null;try{f&&await f.free()}catch(_){}};
 async function rtInit(){
   const ort=await import('./lib/ort/ort.wasm.min.mjs');
   const base=new URL('lib/ort/',location.href).href;
@@ -446,13 +450,8 @@ async function rtInit(){
   const bin=await getFile('lib/rtmpose_s.b64.txt',note,60000);
   ort.env.wasm.wasmBinary=await getFile('lib/ort/ort-wasm-simd-threaded.wasm',note,60000);
   const ses=await ort.InferenceSession.create(bin,{executionProviders:['wasm']}),inp=ses.inputNames[0];ort.env.wasm.wasmBinary=undefined;
-  const c=document.createElement('canvas');c.width=192;c.height=256;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
-  const M=[123.675,116.28,103.53],S=[58.395,57.12,57.375],N=192*256;
-  const f=async(src,lm,W,H)=>{
-    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of lm){x0=Math.min(x0,p.x*W);x1=Math.max(x1,p.x*W);y0=Math.min(y0,p.y*H);y1=Math.max(y1,p.y*H)}
-    const cx=(x0+x1)/2,cy=(y0+y1)/2;let w=(x1-x0)*1.25,h=(y1-y0)*1.25;if(w>h*.75)h=w/.75;else w=h*.75;const s=192/w;
-    x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,192,256);x.setTransform(s,0,0,s,96-cx*s,128-cy*s);x.drawImage(src,0,0,W,H);
-    const d=x.getImageData(0,0,192,256).data,a=new Float32Array(3*N);for(let i=0,j=0;i<N;i++,j+=4)for(let k=0;k<3;k++)a[k*N+i]=(d[j+k]-M[k])/S[k];
+  const f=async({d,s,cx,cy,W,H})=>{const M=[123.675,116.28,103.53],S=[58.395,57.12,57.375],N=192*256;
+    const a=new Float32Array(3*N);for(let i=0,j=0;i<N;i++,j+=3)for(let k=0;k<3;k++)a[k*N+i]=(d[j+k]-M[k])/S[k];
     const o=await ses.run({[inp]:new ort.Tensor('float32',a,[1,3,256,192])}),X=o[ses.outputNames[0]],Y=o[ses.outputNames[1]],nx=X.dims[2],ny=Y.dims[2];
     const top=(A,n,k)=>{let b=0,v=-1e9;for(let i=0;i<n;i++)if(A[k*n+i]>v){v=A[k*n+i];b=i}return b/2};
     const P=RTJ.map(([,r])=>r.map(k=>({x:((top(X.data,nx,k)-96)/s+cx)/W,y:((top(Y.data,ny,k)-128)/s+cy)/H})));
@@ -486,17 +485,26 @@ function fuseRT(F,W,H){
 const BODY=[11,12,23,24,25,26,27,28,29,30,31,32];
 const hideEnds=(M,F)=>{if(m3on)return F;const c=M.map(f=>BODY.some(j=>f.lm[j].x<.005||f.lm[j].x>.995));let a=0,b=F.length-1;while(a<=b&&c[a])a++;while(b>=a&&c[b])b--;return F.map((f,i)=>i<a||i>b?{...f,hide:true}:f)};
 const rtLive=f=>f&&f.r?{...f,lm:f.lm.map((p,i)=>{const j=RTJ.findIndex(q=>q[0].includes(i));if(j<0)return p;const q=f.r[j][RTJ[j][0].indexOf(i)];return{...p,x:q.x,y:q.y}})}:f;
+const initSay=()=>say(initErr.gl?_L('المتصفح ده مش بيدعم WebGL2 اللي الأداة محتاجاه. افتح الصفحة من Chrome محدّث'):_L('نموذج التتبّع ما اشتغلش. اقفل التبويبات والبرامج التانية وحمّل الصفحة تاني، ولو اتكرر ابعت السطر اللي تحت'),'['+TOOLV+' | start | '+String(initErr.message||initErr).slice(0,160)+' | '+devLine()+']');
 async function init(){
   try{
-    try{eng=await mpEngine()}catch(e){console.warn('MediaPipe unavailable, switching to WASM engine',e);eng=await huEngine()}
-    ready=true;say(pending?_L('جاهز'):_L('جاهز. اختار الفيديو'));if(eng.metric)setTimeout(rtLoad,300);
+    try{eng=await mpEngine()}catch(e){if(e.gl)throw e;console.warn('MediaPipe did not start, one more try',e);await wait(1000);eng=await mpEngine()}
+    ready=true;say(pending?_L('جاهز'):_L('جاهز. اختار الفيديو'));if(eng.metric)setTimeout(low?rtFetch:rtLoad,300);
     if(pending){const f=pending;pending=null;run(f)}
-  }catch(e){initErr=e;console.error(e);say(_L('النموذج ماحمّلش على الجهاز ده. ابعت الفيديو لـ Claude في الشات وهو يحلله'),e)}
+  }catch(e){initErr=e;console.error(e);initSay()}
 }
+// An old copy of the page can stay open or cached: version.txt is always read from the site
+let newV='';
+const verSay=()=>{const e=$('ver');e.textContent=_L('نسخة الأداة ')+TOOLV;
+  if(newV){const a=document.createElement('a');a.href='?v='+newV;a.style.cssText='color:inherit;font-weight:700;text-decoration:underline';a.textContent=_L('فيه نسخة أحدث، اضغط هنا لفتحها')+' ('+newV+')';e.append(' • ',a)}};
+async function verCheck(){if(window.top!==window)return;try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
+  if(!/^\d{4}-\d\d-\d\d[\w.]*$/.test(v)||v<=TOOLV)return;newV=v;verSay();
+  if(!busy&&!pending&&!res&&!location.search.includes('v='+v))location.replace('?v='+v)}catch(e){}}
+verSay();verCheck();document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
 init();
 
 $('file').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
-  if(initErr){say(_L('النموذج ماحمّلش على الجهاز ده. ابعت الفيديو لـ Claude في الشات وهو يحلله'),initErr);return}
+  if(initErr){initSay();return}
   if(!ready){pending=f;say(_L('استلمت الفيديو. مستني النموذج يخلص تحميل…'));return}
   if($('viewSel').value==='dual'){dualF={side:f};$('pick2L').hidden=false;say(_L('تمام، ده فيديو الجنب. دلوقتي اختار فيديو المواجهة (من قدّام أو من ورا).'));return}
   run(f)};
@@ -673,13 +681,15 @@ async function run(file,opt){
     await seek(T0+.5/FPS);
     cal=await calibStep(opt.label);
     const bar=$('bar');
-    if(eng.metric&&!rt&&!rtDead&&(m3on||($('viewSel').value!=='front'&&!opt.label))){say(_L('مستني النموذج الأدق يخلص تحميل…'));await rtLoad()}
+    const need=eng.metric&&(m3on||($('viewSel').value!=='front'&&!opt.label));
+    if(need&&!rt&&!rtDead&&!low){say(_L('مستني النموذج الأدق يخلص تحميل…'));await rtLoad();if(!rt)goLow()}
+    if(low)await rtFree();
     for(;;){try{
     frames=[];bar.style.display='block';
     const n=Math.floor(dur*FPS);
     let tpl=null,rp=null,e0=0,front0=$('viewSel').value==='front';
     stage='track-start';if(eng.reset){say(_L('بيجهّز التتبّع…'));await eng.reset()}
-    let useRt=!!rt&&(m3on||(!front0&&!opt.label));let rtMs=0;const tRun=performance.now();
+    let useRt=need&&!rtDead&&(low||!!rt);const seq=useRt&&low;
     for(let i=0;i<n;i++){
       const t=i/FPS;stage='frame '+(i+1)+'/'+n;
       await seekF(Math.min(T0+t+.5/FPS,Math.max(0,(vid.duration||dur)-.001))); // middle of the frame, so the same frame is picked every run
@@ -694,7 +704,7 @@ async function run(file,opt){
         else{const m=track(g,w2,h2,tpl,rp.x,rp.y,16);if(!e0)e0=Math.max(m.e,20);if(m.e<Math.max(400,e0*4)){rp={x:m.x,y:m.y};e0=e0*.9+m.e*.1}else m.lost=true;if(fr&&!m.lost)fr.ref={x:rp.x/w2,y:rp.y/h2}}
         if(fr&&tpl&&!fr.ref&&frames.length===0)fr.ref={x:rp.x/w2,y:rp.y/h2};
       }catch(e){}
-      if(fr&&useRt){const b=performance.now();try{fr.r=await rt(vid,fr.lm,W,H)}catch(e){console.error(e);await rtOff(e);useRt=false}rtMs+=performance.now()-b}
+      if(fr&&useRt){fr.c=rtCrop(vid,fr.lm,W,H);if(!seq){fr.r=await rt(fr.c);delete fr.c}}
       if(fr){fr.t=t;if(seekMT!=null&&Math.abs(seekMT-T0-t)<.1)fr.mt=seekMT-T0;frames.push(fr)}draw(rtLive(fr),fc);
       if(rp){mark({x:rp.x/w2,y:rp.y/h2},'#4ade80')}
       bar.firstElementChild.style.width=(100*(i+1)/n)+'%';
@@ -703,13 +713,21 @@ async function run(file,opt){
     }
     bar.style.display='none';
     if(frames.length<FPS*3){say(frames.length>FPS*.5?_L('الجسم باين واضح ')+fmt(frames.length/FPS,1)+_L(' ثانية بس، والأداة محتاجة 3 ثواني على الأقل (حوالي 4 خطوات أو أكتر). صوّر مشية أطول جوّه الكادر'):_L('مالقيتش جسم واضح في الفيديو. اتأكد إنك لوحدك في الكادر وجسمك كله باين والإضاءة كويسة'));return}
+    if(seq){stage='second model';eng.drop();await wait(50);say(_L('مستني النموذج الأدق يخلص تحميل…'));for(let k=0;k<3&&!rt;k++){if(k)await wait(700);await rtLoad()}
+      if(rt)try{for(let i=0;i<frames.length;i++){const f=frames[i];f.r=await rt(f.c);delete f.c;if(i%5===4){say(_L('بيدقّق المفاصل بالنموذج الأدق… ')+Math.round(100*(i+1)/frames.length)+'%');await wait(0)}}}catch(e){console.error(e);rtErr=e}
+      if(!frames.every(f=>f.r)){useRt=false;for(const f of frames){delete f.r}}
+      for(const f of frames)delete f.c;await rtFree()}
     const nTr=frames.length;stage='fuse';frames=hideEnds(frames,fuseRT(frames,W,H));
     {const tr=trimIdle(frames,front0);if(tr.cut){frames=tr.F;idleCut=tr.cut/(tr.fps||FPS)}else idleCut=0}
     raw=frames;vinfo={W,H,dur};
     stage='report';out=await finish();
     $('rtNote').hidden=useRt||!(m3on||(!front0&&!opt.label));$('rtNote').textContent=$('rtNote').hidden?'':_L('النموذج الأدق ما اشتغلش في التحليل ده، والنتيجة من MediaPipe لوحده، فدقتها أقل')+(rtErr?' ('+String(rtErr.message||rtErr).slice(0,80)+').':'.');
-    break}catch(e){console.error(e);if(rt){await rtOff(e);continue}if(eng.toCpu&&/^(track|frame)/.test(stage)&&await eng.toCpu())continue;throw e}}
-  }catch(e){console.error(e);$('bar').style.display='none';say(_L('حصلت مشكلة وأنا بحلل الفيديو')+_L('. ابعت السطر ده: ')+'['+TOOLV+' | '+stage+' | '+String(e&&e.message||e).slice(0,160)+(rtErr?' | RTMPose: '+String(rtErr.message||rtErr).slice(0,80):'')+' | '+vid.videoWidth+'x'+vid.videoHeight+' '+(file.type||'')+' | '+((navigator.userAgent.match(/(Firefox|Edg|OPR|Chrome|Version)\/[\d.]+/)||[''])[0])+(navigator.deviceMemory?' '+navigator.deviceMemory+'GB':'')+']')}
+    break}catch(e){console.error(e);const tr=/^(track|frame)/.test(stage);if(eng.drop)eng.drop();await rtFree();await wait(50);
+      if(tr&&!low){goLow();continue}            // 1: the same two models, one after the other
+      if(need&&!rtDead&&!tr){await rtOff(e);continue} // 2: a report that fails on the joined points: first model alone
+      if(tr&&eng.toCpu&&eng.toCpu())continue;   // 3: processor instead of graphics card
+      throw e}}
+  }catch(e){console.error(e);$('bar').style.display='none';say(_L('حصلت مشكلة وأنا بحلل الفيديو')+_L('. ابعت السطر ده: ')+'['+TOOLV+' | '+stage+' | '+String(e&&e.message||e).slice(0,160)+(rtErr?' | RTMPose: '+String(rtErr.message||rtErr).slice(0,80):'')+' | '+vid.videoWidth+'x'+vid.videoHeight+' '+(file.type||'')+' | '+devLine()+']')}
   finally{busy=false;calMode=false;edMode=false;zReset();cv.style.touchAction='';$('pickL').classList.remove('off');$('pickT').textContent=_L('فيديو تاني')}
   return out;
 }

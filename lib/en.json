@@ -3,11 +3,8 @@
 "الكادنس من مرور القدمين ومن ملامسة الكعب مختلفين بأكتر من 5%. راجع الفيديو أو صوّر تاني.": "Cadence from the feet passing and from heel contact differ by more than 5%. Check the video or film again.",
 "بيحمّل نموذج تتبّع الجسم…": "Loading the pose-tracking model…",
 "بيجهّز النموذج…": "Preparing the model…",
-"بيحمّل النموذج البديل…": "Loading the fallback model…",
-"بيجهّز النموذج البديل…": "Preparing the fallback model…",
 "جاهز": "Ready",
 "جاهز. اختار الفيديو": "Ready. Choose a video",
-"النموذج ماحمّلش على الجهاز ده. ابعت الفيديو لـ Claude في الشات وهو يحلله": "The model could not load on this device. Send the video to Claude in the chat for analysis",
 "استلمت الفيديو. مستني النموذج يخلص تحميل…": "Video received. Waiting for the model to finish loading…",
 "تمام، ده فيديو الجنب. دلوقتي اختار فيديو المواجهة (من قدّام أو من ورا).": "Sagittal (side) video received. Now choose the frontal video (anterior or posterior view).",
 "اختار فيديو الجنب": "Choose the side-view video",
@@ -965,7 +962,11 @@
 "تنبيه: ": "Warning: ",
 ". ابعت السطر ده: ": ". Please send this line: ",
 "بيحمّل النموذج الأدق في الخلفية، مرة واحدة على الجهاز ده… ": "Loading the more accurate model in the background, once on this device… ",
-"مستني النموذج الأدق يخلص تحميل…": "Waiting for the more accurate model to finish loading…"
+"مستني النموذج الأدق يخلص تحميل…": "Waiting for the more accurate model to finish loading…",
+"بيدقّق المفاصل بالنموذج الأدق… ": "Refining the joints with the more accurate model… ",
+"المتصفح ده مش بيدعم WebGL2 اللي الأداة محتاجاه. افتح الصفحة من Chrome محدّث": "This browser does not support WebGL2, which the tool needs. Open the page in an up-to-date Chrome",
+"نموذج التتبّع ما اشتغلش. اقفل التبويبات والبرامج التانية وحمّل الصفحة تاني، ولو اتكرر ابعت السطر اللي تحت": "The tracking model did not start. Close other tabs and apps and reload the page; if it happens again, send the line below",
+"فيه نسخة أحدث، اضغط هنا لفتحها": "A newer version is available, tap here to open it"
 },
 "SE": {
 "تحليل المشية": "Gait analysis",
