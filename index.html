@@ -37,6 +37,7 @@ header p{margin:6px 0 0;opacity:.85;max-width:60ch}
 <button type="button" id="langBtn" class="btn alt" style="color:#fff;border-color:rgba(255,255,255,.55);min-height:36px;padding:4px 14px;float:inline-end">English</button>
 <span id="status">بيحمّل نموذج تتبّع الجسم…</span>
 <p id="rtNote" role="status" hidden></p>
+<p id="rtLoad" class="note" hidden></p>
 <p style="font-size:13px">MediaPipe Pose (Google, Apache 2.0) + RTMPose-s (Jiang et al. 2023, OpenMMLab, Apache 2.0). onnxruntime-web: Microsoft (MIT).</p>
 <p id="err" hidden style="font-size:13px;opacity:.8;margin-top:6px;direction:ltr;text-align:right"></p>
 </div></header>
@@ -354,13 +355,29 @@ const BONES=[[11,12,'c'],[11,23,'c'],[12,24,'c'],[23,24,'c'],[11,13,'l'],[13,15,
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function say(t,err){statusEl.textContent=t;$('err').textContent=err?String(err&&err.message||err).slice(0,300):'';$('err').hidden=!err}
 
-async function b64(url,size,label,acc){
-  const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);
-  let txt='';
-  if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();for(;;){const {done,value}=await rd.read();if(done)break;acc.got+=value.length;txt+=dec.decode(value,{stream:true});say(label+' '+Math.min(99,Math.round(acc.got/acc.tot*100))+'%')}}
-  else txt=await r.text();
-  const bin=atob(txt.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;
-}
+// Large model files are kept on the device (Cache storage), so they are downloaded once. A changed file gets a new key here.
+const MODELS={'lib/pose_model.b64.txt':['d80688b3',9398198],'lib/rtmpose_s.b64.txt':['0f4f92d1',11407188],'lib/ort/ort-wasm-simd-threaded.wasm':['4b884c20',14848852]};
+const STORE='gait-models';
+async function kept(url){const m=MODELS[url];if(!m)return null;
+  try{const c=await caches.open(STORE),q=await c.match(url+'?k='+m[0]);if(!q)return null;const u=new Uint8Array(await q.arrayBuffer());return u.length===m[1]?u:null}catch(e){return null}}
+async function keep(url,u){const m=MODELS[url];if(!m||u.length!==m[1])return;
+  try{const c=await caches.open(STORE),k=url+'?k='+m[0];for(const q of await c.keys())if(q.url.includes(url+'?k=')&&!q.url.endsWith(k))await c.delete(q);await c.put(k,new Response(u))}catch(e){console.warn('model not kept',e)}}
+// one file as bytes; base64 text is decoded piece by piece, so the whole text is never held in memory
+async function getFile(url,note,stall){
+  const old=await kept(url);if(old)return old;
+  const lim=p=>stall?Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error(url+' stalled')),stall))]):p;
+  const r=await lim(fetch(url));if(!r.ok)throw new Error(url+' '+r.status);
+  const isB=url.endsWith('.b64.txt'),out=[];let n=0,rest='';const dec=new TextDecoder();
+  const add=v=>{if(!isB){out.push(v);n+=v.length;return}
+    const t=rest+dec.decode(v,{stream:true}).replace(/\s+/g,''),k=t.length-t.length%4;rest=t.slice(k);
+    const b=atob(t.slice(0,k)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);out.push(u);n+=u.length};
+  if(r.body&&r.body.getReader){const rd=r.body.getReader();for(;;){const {done,value}=await lim(rd.read());if(done)break;add(value);note(value.length)}}
+  else add(new Uint8Array(await r.arrayBuffer()));
+  if(rest)throw new Error(url+' incomplete');
+  const u=new Uint8Array(n);let o=0;for(const x of out){u.set(x,o);o+=x.length}
+  if(MODELS[url]&&n!==MODELS[url][1])throw new Error(url+' incomplete');
+  await keep(url,u);return u}
+const b64=(url,size,label,acc)=>getFile(url,k=>{acc.got+=k;say(label+' '+Math.min(99,Math.round(acc.got/acc.tot*100))+'%')});
 /* engine 1: MediaPipe Pose Landmarker (needs WebGL) */
 async function mpEngine(){
   const model=await b64('lib/pose_model.b64.txt',0,_L('بيحمّل نموذج تتبّع الجسم…'),{got:0,tot:12530932});
@@ -382,7 +399,8 @@ async function mpEngine(){
   catch(e){console.warn('GPU delegate failed, using CPU',e);dg='CPU';say(_L('كارت الشاشة مش متاح، بشغّل النموذج على المعالج (أبطأ شوية)…'));
     try{lm&&lm.close()}catch(_){}lm=await lim(mk(),60000,'cpu');await lim(det(t),60000,'cpu')}
   await reset();
-  return{det,reset,metric:true,name:'mp'};
+  const toCpu=async()=>{if(dg==='CPU')return false;dg='CPU';await reset();return true};
+  return{det,reset,toCpu,metric:true,name:'mp'};
 }
 /* engine 2: Human BlazePose on plain WebAssembly (no WebGL) */
 async function huEngine(){
@@ -406,28 +424,40 @@ async function huEngine(){
 /* ---------- second model: RTMPose-s, 26 body points (Jiang 2023, arXiv 2303.07399, Apache 2.0) ----------
    Side view with one camera, and both cameras in 3D mode. MediaPipe finds the body and gives depth; RTMPose reads shoulders, hips, knees, ankles, heels and toes
    from the full-resolution picture inside that box. fuseRT() then repairs left/right exchanges and rebuilds the frames. */
-let rt=null,rtErr=null;
+let rt=null,rtErr=null,stage='';
+const rtOff=async e=>{rtDead=true;rtErr=e;const f=rt;rt=null;try{f&&await f.free()}catch(_){}};
+const TOOLV='2026-12-23';
+// first lines of the report text: tool version, which models made the numbers, and a warning when the second model failed
+const calcLine=(R,front)=>_L('نسخة الأداة ')+TOOLV+(R.rt2?_L(' • الحساب: النموذجين مع بعض (MediaPipe + RTMPose)'):_L(' • الحساب: MediaPipe لوحده')+(front?'':_L(' بالحساب القديم')))+(!R.rt2&&rtErr?'\n'+_L('تنبيه: ')+_L('النموذج الأدق ما اشتغلش في التحليل ده، والنتيجة من MediaPipe لوحده، فدقتها أقل')+' ('+String(rtErr.message||rtErr).slice(0,80).replace(/[<&]/g,' ')+').':'')+'\n';
 const RTJ=[[[11,12],[5,6]],[[23,24],[11,12]],[[25,26],[13,14]],[[27,28],[15,16]],[[29,30],[24,25]],[[31,32],[20,21]]]; // MediaPipe [left,right], RTMPose [left,right]
 const RTL=.89; // step length factor (heel to heel), same people
 const RTK=.945; // fitted on the speed of odd GPJATK people
 // metres per pixel without floor points: mid-shoulder to mid-ankle = 0.78 of height, so looking down does not change it. hb = 0.92 x height
 const rtScale=(G,H,hb)=>RTK*hb/.92*.78/med(G.map(f=>(f.lm[27].y+f.lm[28].y-f.lm[11].y-f.lm[12].y)/2*H));
+const rtSay=t=>{const e=$('rtLoad');e.textContent=t;e.hidden=!t};
+let rtP=null,rtDead=false;
+// starts after the page is ready; an analysis that needs the second model waits for it. A failed download is tried again with the next video
+const rtLoad=()=>rtP||(rtP=(async()=>{try{const f=await rtInit();rtErr=null;rt=f}catch(e){rtErr=e;rtP=null;console.warn('RTMPose unavailable',e)}finally{rtSay('')}})());
 async function rtInit(){
   const ort=await import('./lib/ort/ort.wasm.min.mjs');
   const base=new URL('lib/ort/',location.href).href;
   ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths={mjs:base+'ort-wasm-simd-threaded.mjs',wasm:base+'ort-wasm-simd-threaded.wasm'};
-  const bin=await b64('lib/rtmpose_s.b64.txt',0,_L('بيحمّل نموذج المفاصل الأدق…'),{got:0,tot:15209584});
-  const ses=await ort.InferenceSession.create(bin,{executionProviders:['wasm']}),inp=ses.inputNames[0];
+  let got=0;const note=k=>{got+=k;rtSay(_L('بيحمّل النموذج الأدق في الخلفية، مرة واحدة على الجهاز ده… ')+Math.min(99,Math.round(got/30058436*100))+'%')};
+  const bin=await getFile('lib/rtmpose_s.b64.txt',note,60000);
+  ort.env.wasm.wasmBinary=await getFile('lib/ort/ort-wasm-simd-threaded.wasm',note,60000);
+  const ses=await ort.InferenceSession.create(bin,{executionProviders:['wasm']}),inp=ses.inputNames[0];ort.env.wasm.wasmBinary=undefined;
   const c=document.createElement('canvas');c.width=192;c.height=256;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
   const M=[123.675,116.28,103.53],S=[58.395,57.12,57.375],N=192*256;
-  return async(src,lm,W,H)=>{
+  const f=async(src,lm,W,H)=>{
     let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of lm){x0=Math.min(x0,p.x*W);x1=Math.max(x1,p.x*W);y0=Math.min(y0,p.y*H);y1=Math.max(y1,p.y*H)}
     const cx=(x0+x1)/2,cy=(y0+y1)/2;let w=(x1-x0)*1.25,h=(y1-y0)*1.25;if(w>h*.75)h=w/.75;else w=h*.75;const s=192/w;
     x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,192,256);x.setTransform(s,0,0,s,96-cx*s,128-cy*s);x.drawImage(src,0,0,W,H);
     const d=x.getImageData(0,0,192,256).data,a=new Float32Array(3*N);for(let i=0,j=0;i<N;i++,j+=4)for(let k=0;k<3;k++)a[k*N+i]=(d[j+k]-M[k])/S[k];
     const o=await ses.run({[inp]:new ort.Tensor('float32',a,[1,3,256,192])}),X=o[ses.outputNames[0]],Y=o[ses.outputNames[1]],nx=X.dims[2],ny=Y.dims[2];
     const top=(A,n,k)=>{let b=0,v=-1e9;for(let i=0;i<n;i++)if(A[k*n+i]>v){v=A[k*n+i];b=i}return b/2};
-    return RTJ.map(([,r])=>r.map(k=>({x:((top(X.data,nx,k)-96)/s+cx)/W,y:((top(Y.data,ny,k)-128)/s+cy)/H})))}}
+    const P=RTJ.map(([,r])=>r.map(k=>({x:((top(X.data,nx,k)-96)/s+cx)/W,y:((top(Y.data,ny,k)-128)/s+cy)/H})));
+    if(!P.every(j=>j.every(q=>isFinite(q.x)&&isFinite(q.y))))throw new Error('RTMPose output not a number');return P};
+  f.free=()=>ses.release();return f}
 // left/right exchanges: shortest path over (label now, label before); cost = departure of knees, ankles, heels and toes from straight motion
 function rtSwap(R,asp){ // R[i][joint][side], width units; returns 0/1 per frame
   const n=R.length,Z=new Array(n).fill(0);if(n<12)return Z;
@@ -459,8 +489,7 @@ const rtLive=f=>f&&f.r?{...f,lm:f.lm.map((p,i)=>{const j=RTJ.findIndex(q=>q[0].i
 async function init(){
   try{
     try{eng=await mpEngine()}catch(e){console.warn('MediaPipe unavailable, switching to WASM engine',e);eng=await huEngine()}
-    if(eng.metric){try{rt=await rtInit()}catch(e){rtErr=e;console.warn('RTMPose unavailable',e)}}
-    ready=true;say(pending?_L('جاهز'):_L('جاهز. اختار الفيديو'));
+    ready=true;say(pending?_L('جاهز'):_L('جاهز. اختار الفيديو'));if(eng.metric)setTimeout(rtLoad,300);
     if(pending){const f=pending;pending=null;run(f)}
   }catch(e){initErr=e;console.error(e);say(_L('النموذج ماحمّلش على الجهاز ده. ابعت الفيديو لـ Claude في الشات وهو يحلله'),e)}
 }
@@ -631,7 +660,7 @@ async function run(file,opt){
   $('pickL').classList.add('off');$('play').hidden=true;$('drop').style.display='none';$('res').style.display='none';
   frames=[];res=null;raw=null;edits={};$('reEdit').hidden=true;$('calp').hidden=true;$('edp').hidden=true;
   try{
-    say(_L('بيفتح الفيديو…'));
+    stage='open';say(_L('بيفتح الفيديو…'));
     vid.preload='auto';vid.muted=true;
     vid.src=URL.createObjectURL(file);vid.load();
     const meta=await evOr('loadedmetadata',15000);
@@ -643,13 +672,16 @@ async function run(file,opt){
     let dur=vid.duration;if(!isFinite(dur)||!dur)dur=MAXT;dur=Math.min(dur-T0,opt.len||MAXT,MAXT);
     await seek(T0+.5/FPS);
     cal=await calibStep(opt.label);
-    const bar=$('bar');bar.style.display='block';
+    const bar=$('bar');
+    if(eng.metric&&!rt&&!rtDead&&(m3on||($('viewSel').value!=='front'&&!opt.label))){say(_L('مستني النموذج الأدق يخلص تحميل…'));await rtLoad()}
+    for(;;){try{
+    frames=[];bar.style.display='block';
     const n=Math.floor(dur*FPS);
     let tpl=null,rp=null,e0=0,front0=$('viewSel').value==='front';
-    if(eng.reset){say(_L('بيجهّز التتبّع…'));await eng.reset()}
+    stage='track-start';if(eng.reset){say(_L('بيجهّز التتبّع…'));await eng.reset()}
     let useRt=!!rt&&(m3on||(!front0&&!opt.label));let rtMs=0;const tRun=performance.now();
     for(let i=0;i<n;i++){
-      const t=i/FPS;
+      const t=i/FPS;stage='frame '+(i+1)+'/'+n;
       await seekF(Math.min(T0+t+.5/FPS,Math.max(0,(vid.duration||dur)-.001))); // middle of the frame, so the same frame is picked every run
       const sc=Math.min(1,640/Math.max(W,H)),w2=Math.round(W*sc),h2=Math.round(H*sc);
       if(fc.width!==w2){fc.width=w2;fc.height=h2}
@@ -662,7 +694,7 @@ async function run(file,opt){
         else{const m=track(g,w2,h2,tpl,rp.x,rp.y,16);if(!e0)e0=Math.max(m.e,20);if(m.e<Math.max(400,e0*4)){rp={x:m.x,y:m.y};e0=e0*.9+m.e*.1}else m.lost=true;if(fr&&!m.lost)fr.ref={x:rp.x/w2,y:rp.y/h2}}
         if(fr&&tpl&&!fr.ref&&frames.length===0)fr.ref={x:rp.x/w2,y:rp.y/h2};
       }catch(e){}
-      if(fr&&useRt){const b=performance.now();try{fr.r=await rt(vid,fr.lm,W,H)}catch(e){console.error(e);rtErr=e;useRt=false}rtMs+=performance.now()-b}
+      if(fr&&useRt){const b=performance.now();try{fr.r=await rt(vid,fr.lm,W,H)}catch(e){console.error(e);await rtOff(e);useRt=false}rtMs+=performance.now()-b}
       if(fr){fr.t=t;if(seekMT!=null&&Math.abs(seekMT-T0-t)<.1)fr.mt=seekMT-T0;frames.push(fr)}draw(rtLive(fr),fc);
       if(rp){mark({x:rp.x/w2,y:rp.y/h2},'#4ade80')}
       bar.firstElementChild.style.width=(100*(i+1)/n)+'%';
@@ -671,12 +703,13 @@ async function run(file,opt){
     }
     bar.style.display='none';
     if(frames.length<FPS*3){say(frames.length>FPS*.5?_L('الجسم باين واضح ')+fmt(frames.length/FPS,1)+_L(' ثانية بس، والأداة محتاجة 3 ثواني على الأقل (حوالي 4 خطوات أو أكتر). صوّر مشية أطول جوّه الكادر'):_L('مالقيتش جسم واضح في الفيديو. اتأكد إنك لوحدك في الكادر وجسمك كله باين والإضاءة كويسة'));return}
-    const nTr=frames.length;frames=hideEnds(frames,fuseRT(frames,W,H));
+    const nTr=frames.length;stage='fuse';frames=hideEnds(frames,fuseRT(frames,W,H));
     {const tr=trimIdle(frames,front0);if(tr.cut){frames=tr.F;idleCut=tr.cut/(tr.fps||FPS)}else idleCut=0}
     raw=frames;vinfo={W,H,dur};
-    out=await finish();
+    stage='report';out=await finish();
     $('rtNote').hidden=useRt||!(m3on||(!front0&&!opt.label));$('rtNote').textContent=$('rtNote').hidden?'':_L('النموذج الأدق ما اشتغلش في التحليل ده، والنتيجة من MediaPipe لوحده، فدقتها أقل')+(rtErr?' ('+String(rtErr.message||rtErr).slice(0,80)+').':'.');
-  }catch(e){console.error(e);$('bar').style.display='none';say(_L('حصلت مشكلة وأنا بحلل الفيديو'),e)}
+    break}catch(e){console.error(e);if(rt){await rtOff(e);continue}if(eng.toCpu&&/^(track|frame)/.test(stage)&&await eng.toCpu())continue;throw e}}
+  }catch(e){console.error(e);$('bar').style.display='none';say(_L('حصلت مشكلة وأنا بحلل الفيديو')+_L('. ابعت السطر ده: ')+'['+TOOLV+' | '+stage+' | '+String(e&&e.message||e).slice(0,160)+(rtErr?' | RTMPose: '+String(rtErr.message||rtErr).slice(0,80):'')+' | '+vid.videoWidth+'x'+vid.videoHeight+' '+(file.type||'')+' | '+((navigator.userAgent.match(/(Firefox|Edg|OPR|Chrome|Version)\/[\d.]+/)||[''])[0])+(navigator.deviceMemory?' '+navigator.deviceMemory+'GB':'')+']')}
   finally{busy=false;calMode=false;edMode=false;zReset();cv.style.touchAction='';$('pickL').classList.remove('off');$('pickT').textContent=_L('فيديو تاني')}
   return out;
 }
@@ -1502,7 +1535,7 @@ function analyze(F,view,W,H,dur,hcm,cal){
   const feat={headDown,pdrop,leanS,latRange,hipPk,stPitch,icPitch,hLift,circ,cross,widthW,stepCV,nIv:allIv.length,kLR,lurch,heelRise};
   return{view,dur,n:F.length,good:G.length,t,kR,kL,
     kneePk:{r:q(kR,.95),l:q(kL,.95)},kneeMin:{r:q(kR,.05),l:q(kL,.05)},
-    fpa:{r:fR,l:fL},steps:steps.length,ev:steps.map(s=>({t:s.t,lead:s.lead})),cadence,hc,rt:rtS,stR,stL,width,stepLen,speed,stance,dsup,ssup,
+    fpa:{r:fR,l:fL},steps:steps.length,ev:steps.map(s=>({t:s.t,lead:s.lead})),cadence,hc,rt:rtS,rt2:!!G[0].rt,stR,stL,width,stepLen,speed,stance,dsup,ssup,
     com,curve,pelvRange,pelvMean:med(pelv),shouMean:med(shou),latLean:med(lat),fwdLean:med(fwd),arm:{r:aR,l:aL},feat,near:front?null:nearSide(F)};
 }
 
@@ -2028,7 +2061,7 @@ function render(R){VS='ok';
   if(front&&!XT())head=_L('التصوير من قدّام لسه ما اتختبرش صدقه؛ صوّر من الجنب، أو علّم «اعرض المقاييس اللي لسه ما اتأكدش صدقها»');
   $('headline').innerHTML=head;
   $('meta').textContent=_L('اتحلل ')+fmt(R.dur,1)+_L(' ثانية، ')+R.good+_L(' لقطة واضحة من ')+R.n+_L(' • التصوير ')+(front?_L('من قدّام/ورا'):_L('من الجنب'))+(R.calib?(front?_L(' • النقطتين على الأرض مابيتستخدموش في التصوير من قدّام'):_L(' • المقاس من نقطتين على الأرض (')+R.calib.cm+_L(' سم)')):_L(' • المقاس من طول الجسم'))+(R.stab?_L(' • اتلغت حركة الكاميرا بالنقطة المرجعية'):'')+(R.nEdits?' • '+R.nEdits+_L(' لقطة متصحّحة يدوي'):'')+(N?_L(' • مقارنة بفئة ')+age+_L(' سنة، ')+(sex==='f'?_L('أنثى'):_L('ذكر')):'');
-  $('report').innerHTML=_L('تحليل مشية (')+(front?_L('تصوير من قدّام/ورا'):_L('تصوير من الجنب'))+_L('، ')+fmt(R.dur,1)+_L(' ث')+(N?_L('، السن ')+age+_L('، ')+(sex==='f'?_L('أنثى'):_L('ذكر')):'')+(hcm?_L('، الطول ')+hcm+_L(' سم'):'')+(R.calib&&!front?_L('، المقاس من نقطتين على الأرض ')+R.calib.cm+_L(' سم'):'')+(R.stab?_L('، اتلغت حركة الكاميرا'):'')+(R.nEdits?_L('، ')+R.nEdits+_L(' لقطة متصحّحة يدوي'):'')+')\n'+lines.join('\n');
+  $('report').innerHTML=_L('تحليل مشية (')+(front?_L('تصوير من قدّام/ورا'):_L('تصوير من الجنب'))+_L('، ')+fmt(R.dur,1)+_L(' ث')+(N?_L('، السن ')+age+_L('، ')+(sex==='f'?_L('أنثى'):_L('ذكر')):'')+(hcm?_L('، الطول ')+hcm+_L(' سم'):'')+(R.calib&&!front?_L('، المقاس من نقطتين على الأرض ')+R.calib.cm+_L(' سم'):'')+(R.stab?_L('، اتلغت حركة الكاميرا'):'')+(R.nEdits?_L('، ')+R.nEdits+_L(' لقطة متصحّحة يدوي'):'')+')\n'+calcLine(R,front)+lines.join('\n');
   $('res').style.display='block';
   chart(R);
   $('res').scrollIntoView({behavior:'smooth',block:'start'});

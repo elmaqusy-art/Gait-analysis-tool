@@ -957,7 +957,15 @@
 "بيحمّل نموذج المفاصل الأدق…": "Loading the second joint model…",
 " ثانية، منهم ": " s, of which ",
 "النموذج الأدق ما اشتغلش في التحليل ده، والنتيجة من MediaPipe لوحده، فدقتها أقل": "The more accurate model did not run in this analysis, so the result comes from MediaPipe alone and is less accurate",
-"<p class=\"note\">الرقم ده دقيق لو المشي بعرض الكاميرا بالظبط، ولو مايل بيغلط أكتر.</p>": "<p class=\"note\">Accurate when the person walks straight across the camera; less so on an oblique path.</p>"
+"<p class=\"note\">الرقم ده دقيق لو المشي بعرض الكاميرا بالظبط، ولو مايل بيغلط أكتر.</p>": "<p class=\"note\">Accurate when the person walks straight across the camera; less so on an oblique path.</p>",
+"نسخة الأداة ": "Tool version ",
+" • الحساب: النموذجين مع بعض (MediaPipe + RTMPose)": " • Calculation: both models together (MediaPipe + RTMPose)",
+" • الحساب: MediaPipe لوحده": " • Calculation: MediaPipe alone",
+" بالحساب القديم": " with the older calculation",
+"تنبيه: ": "Warning: ",
+". ابعت السطر ده: ": ". Please send this line: ",
+"بيحمّل النموذج الأدق في الخلفية، مرة واحدة على الجهاز ده… ": "Loading the more accurate model in the background, once on this device… ",
+"مستني النموذج الأدق يخلص تحميل…": "Waiting for the more accurate model to finish loading…"
 },
 "SE": {
 "تحليل المشية": "Gait analysis",
