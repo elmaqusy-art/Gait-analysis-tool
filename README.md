@@ -3,7 +3,7 @@
 Runs entirely in the web browser. Video never leaves the user's device and no account or AI credit is needed.
 Pose tracking: MediaPipe Tasks Vision 0.10.14, pose_landmarker_full (float16) (Apache License 2.0, Google LLC), together with RTMPose-s, 26 body points (Apache License 2.0, OpenMMLab), run with onnxruntime-web (MIT, Microsoft). All files are bundled in lib/. If RTMPose cannot run or fails during a video, the page and the report say so and MediaPipe alone is used with the earlier calculations. The large model files are kept in the browser (Cache storage) after the first load.
 
-Version: identical to the Claude artifact version 1798059801-fe1a (tool version 2026-12-23.2), two pose models. Side view: cadence from the moments the ankles pass each other; step length and step time from heel contact. Checked against Vicon (GPJATK dataset, healthy adults) with the same model files (checksums in CHECKSUMS.txt).
+Version: identical to the Claude artifact version 1798093463-4e00 (tool version 2026-12-24.1), two pose models. Side view: cadence from the moments the ankles pass each other; step length and step time from heel contact. Joint-angle curves and the angles at contact start at the first foot contact: the heel, or the flat foot or toes when they land first; the report names the type. Checked against Vicon (GPJATK dataset, healthy adults) with the same model files (checksums in CHECKSUMS.txt).
 The earlier version with one pose model (artifact 1797941524-bccc) is kept in the branch `single-model-version`.
 
 The optional "ask Claude" box appears only inside claude.ai; here use "Copy report" and paste it into any assistant.
