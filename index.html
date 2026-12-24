@@ -130,6 +130,9 @@ select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);backgro
       <label><input type="radio" name="jm" value="auto" checked> أوتوماتيك</label>
       <label><input type="radio" name="jm" value="man"> يدوي: هراجع المفاصل وأصحّحها بإيدي</label>
     </div>
+    <p style="margin-top:12px"><b>ميل الموبايل (اختياري)</b></p>
+    <label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="tiltOn"> أعدّل الميل بخط رأسي في الصورة</label>
+    <p class="note" id="tiltMsg" style="margin:4px 0 0" hidden></p>
     <p class="note" style="margin:8px 0 0">كبّر الصورة بصباعين أو بزراير الزوم، واسحب بصباع واحد عشان تتحرك فيها.</p><div class="ctrl"><button class="btn alt zb" data-z="in">زوم +</button><button class="btn alt zb" data-z="out">زوم −</button><button class="btn alt zb" data-z="reset">رجّع الحجم</button></div><div class="ctrl"><button class="btn" id="calGo">ابدأ التحليل</button><button class="btn alt" id="calClr">امسح النقط</button></div>
   </div>
   <div class="calp" id="edp" hidden>
@@ -171,6 +174,7 @@ select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);backgro
   <h2>إزاي تصوّر صح</h2>
   <ol>
     <li>حط الموبايل ثابت على ارتفاع وسطك تقريباً، على رف أو حامل، ومحدش يمسكه.</li>
+    <li>ظبط الموبايل مستوي ومش مايل يمين أو شمال. لو الموبايل فيه خطوط الشبكة (Grid) في إعدادات الكاميرا، شغّلها وخلّي حرف باب أو عمود موازي للخط الرأسي. وخلّي حاجة رأسية وثابتة باينة قريب من نص الصورة، عشان تقدر تعدّل الميل بعدين.</li>
     <li>امشي ناحية الكاميرا أو بعيد عنها 8 لـ 10 خطوات بسرعتك العادية. ده أحسن لزاوية القدم.</li>
     <li>ابدأ المشي قبل ما تدخل الكادر بكام خطوة وكمّل بعد ما تخرج منه، عشان أول وآخر خطوة بيبقوا أبطأ وبيغيّروا الأرقام.</li>
     <li>في التصوير من الجنب خلي الموبايل عمودي على خط المشي بالظبط؛ أي زاوية بتغيّر زوايا المفاصل.</li>
@@ -280,7 +284,7 @@ table.phT{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.phT
   <tr><td>النضج والسن</td><td>نمط المشي بيكمل نضجه حوالي 4 سنين، وبعدها الخطوة والإيقاع بيتغيروا مع النمو بس. في كبار السن أغلب التغيير راجع لبطء السرعة، فقارن بسرعة مماثلة؛ لكن الأمراض اللي بتأثر على المشي بتكتر مع السن <a href="#refs" class="ref">[WH95]</a></td></tr>
   <tr><td>السرعة وظيفياً (كبار)</td><td>أقل من 0.4 م/ث جوّه البيت، 0.4–0.8 برّه بشكل محدود، أكتر من 0.8 من غير قيود <a href="#refs" class="ref">[BN19]</a></td></tr>
   </tbody></table>
-  <p class="note"><b>صدق الأداة</b> (اتختبرت قصاد معمل Vicon على 152 مشية لـ 32 بالغ سليم، داتا GPJATK) <a href="#refs" class="ref">[GPJ]</a>: بكاميرا واحدة من الجنب، الإيقاع (خطأ 2%) والسرعة (4%) وزمن الخطوة (حوالي 2.5%) كويسين، وطول الخطوة كويس لو المشي بعرض الكاميرا بالظبط (خطأ حوالي 3%) وضعيف لو المشي مايل (حوالي 10%)، وشكل منحنى الفخذ والركبة كويس (r حوالي 0.96). نسب الارتكاز والكاحل ومدى الزوايا لسه ضعاف. الأرقام دي بالنموذجين مع بعض؛ لو النموذج الأدق ما اشتغلش الدقة بتقل. بالكاميرتين (3D بمعايرة) السرعة (ICC 0.98) وطول الخطوة (0.96) وعرض الخطوة (0.81) وشكل الفخذ والركبة للرجلين (r حوالي 0.95) كويسين، وزاوية القدم متوسطة (0.64). وكمان مدى حركة مركز الثقل طلوع ونزول ويمين وشمال كويس (ICC 0.91 و0.92). أما الحوض والفخذ من قدّام ونسب الارتكاز فضعاف. التصوير من قدّام لوحده، ومركز الثقل من كاميرا واحدة، وهامش الاتزان لسه ما اتختبروش. عشان كده الأداة بتعرض الموثوق بس، والباقي اختياري وعليه علامة. درجة انحراف المشية (كام علامة من 4 برّه الطبيعي، من الجنب) مشيت مع تقييم المتخصصين لـ 143 طفل بمشي مرضي (ارتباط 0.75)، وما ظهرش علامتين مع بعض في أي مشية من 152 مشية سليمة؛ بس نقط المفاصل عند الأطفال كانت من برنامج تاني <a href="#refs" class="ref">[CG26]</a>. أسماء أنماط المشية اختيارية لأن دقتها ضعيفة: من الجنب اتظبطت على أصحاء (بتعلّم حوالي 9% منهم غلط). واتجربت على 143 طفل بمشي مرضي: لما بتطلّع نمط بيكون غالباً في مشكلة فعلاً (سكتت صح في 97% أو أكتر)، بس بتفوّت كتير: لقطت 35% من المشي على الأصابع و48% من القرفصة الواضحة <a href="#refs" class="ref">[CG26]</a>. يعني «مفيش نمط» مش معناها إن المشي طبيعي. ده وصف حركة، مش تشخيص.</p>
+  <p class="note"><b>صدق الأداة</b> (اتختبرت قصاد معمل Vicon على 152 مشية لـ 32 بالغ سليم، داتا GPJATK) <a href="#refs" class="ref">[GPJ]</a>: بكاميرا واحدة من الجنب، الإيقاع (خطأ 2%) والسرعة (4%) وزمن الخطوة (حوالي 2.5%) كويسين، وطول الخطوة كويس (خطأ حوالي 2.5% لو المشي بعرض الكاميرا، و4% لو مايل لحد حوالي 30° بعدسة 1×)، وشكل منحنى الفخذ والركبة كويس (r حوالي 0.96). نسب الارتكاز والكاحل ومدى الزوايا لسه ضعاف. الأرقام دي بالنموذجين مع بعض؛ لو النموذج الأدق ما اشتغلش الدقة بتقل. بالكاميرتين (3D بمعايرة) السرعة (ICC 0.98) وطول الخطوة (0.96) وعرض الخطوة (0.81) وشكل الفخذ والركبة للرجلين (r حوالي 0.95) كويسين، وزاوية القدم متوسطة (0.64). وكمان مدى حركة مركز الثقل طلوع ونزول ويمين وشمال كويس (ICC 0.91 و0.92). أما الحوض والفخذ من قدّام ونسب الارتكاز فضعاف. التصوير من قدّام لوحده، ومركز الثقل من كاميرا واحدة، وهامش الاتزان لسه ما اتختبروش. عشان كده الأداة بتعرض الموثوق بس، والباقي اختياري وعليه علامة. درجة انحراف المشية (كام علامة من 4 برّه الطبيعي، من الجنب) مشيت مع تقييم المتخصصين لـ 143 طفل بمشي مرضي (ارتباط 0.75)، وما ظهرش علامتين مع بعض في أي مشية من 152 مشية سليمة؛ بس نقط المفاصل عند الأطفال كانت من برنامج تاني <a href="#refs" class="ref">[CG26]</a>. أسماء أنماط المشية اختيارية لأن دقتها ضعيفة: من الجنب اتظبطت على أصحاء (بتعلّم حوالي 9% منهم غلط). واتجربت على 143 طفل بمشي مرضي: لما بتطلّع نمط بيكون غالباً في مشكلة فعلاً (سكتت صح في 97% أو أكتر)، بس بتفوّت كتير: لقطت 35% من المشي على الأصابع و48% من القرفصة الواضحة <a href="#refs" class="ref">[CG26]</a>. يعني «مفيش نمط» مش معناها إن المشي طبيعي. ده وصف حركة، مش تشخيص.</p>
   <p class="note">طريقة الحساب: اللقطات الشاذة المعزولة بتتصلّح <a href="#refs" class="ref">[CD95]</a>، وبعدين بتتنعّم بفلتر Butterworth بـ 6 هرتز <a href="#refs" class="ref">[WO95]</a>، و60 لقطة/ث أنضف. الزوايا نتيجة مش سبب <a href="#refs" class="ref">[WI87]</a>، وللمتابعة كرّر بنفس التصوير <a href="#refs" class="ref">[WH95]</a>. الأبحاث التانية متفقة مع ده: غلط الأنظمة اللي من غير ماركرز حوالي 5–6° والكاحل أضعفها <a href="#refs" class="ref">[HO25]</a> <a href="#refs" class="ref">[WR23]</a> <a href="#refs" class="ref">[CH25]</a>. وأشهر عيب في MediaPipe إنه بيبدّل اليمين بالشمال، والحل تتبّع أوتوماتيك مع تصحيح يدوي زي محرر المفاصل <a href="#refs" class="ref">[ME23]</a>.</p>
 </details>
   <details class="gd"><summary>المحددات الأساسية للمشي ومسار مركز الثقل</summary>
@@ -335,7 +339,7 @@ import {FilesetResolver,PoseLandmarker} from './lib/vision_bundle.mjs';
 const $=id=>document.getElementById(id);
 
 let LANG=(()=>{try{return localStorage.getItem('gait-lang')||'en'}catch(e){return'en'}})();
-const I18N=await fetch('lib/en.json?v=2026-12-24.1').then(r=>r.ok?r.json():null).catch(()=>null)||{EN:{},SE:{},GE:''};const EN=I18N.EN;if(!I18N.GE)LANG='ar';
+const I18N=await fetch('lib/en.json?v=2026-12-24.2').then(r=>r.ok?r.json():null).catch(()=>null)||{EN:{},SE:{},GE:''};const EN=I18N.EN;if(!I18N.GE)LANG='ar';
 const _L=s=>LANG==='en'&&EN[s]!=null?EN[s]:s;
 const SE=I18N.SE,GE=I18N.GE;
 let guideEN=null;const tnOrig=new Map(),atOrig=[];
@@ -413,7 +417,7 @@ async function mpEngine(){
    from the full-resolution picture inside that box. fuseRT() then repairs left/right exchanges and rebuilds the frames. */
 let rt=null,rtErr=null,stage='';
 const rtOff=async e=>{rtDead=true;rtErr=e;await rtFree()};
-const TOOLV='2026-12-24.1';
+const TOOLV='2026-12-24.2';
 // first lines of the report text: tool version, which models made the numbers, and a warning when the second model failed
 const calcLine=(R,front)=>_L('نسخة الأداة ')+TOOLV+(R.rt2?_L(' • الحساب: النموذجين مع بعض (MediaPipe + RTMPose)'):_L(' • الحساب: MediaPipe لوحده')+(front?'':_L(' بالحساب القديم')))+(!R.rt2&&rtErr?'\n'+_L('تنبيه: ')+_L('النموذج الأدق ما اشتغلش في التحليل ده، والنتيجة من MediaPipe لوحده، فدقتها أقل')+' ('+String(rtErr.message||rtErr).slice(0,80).replace(/[<&]/g,' ')+').':'')+'\n';
 const RTJ=[[[11,12],[5,6]],[[23,24],[11,12]],[[25,26],[13,14]],[[27,28],[15,16]],[[29,30],[24,25]],[[31,32],[20,21]]]; // MediaPipe [left,right], RTMPose [left,right]
@@ -531,22 +535,39 @@ function mark(p,c,lab){const W=cv.width,H=cv.height,z=typeof zm==='number'?zm:1,
   if(lab){ctx.fillStyle=c;ctx.font='bold '+Math.round(r*1.6)+'px system-ui';ctx.fillText(lab,p.x*W+r*1.2,p.y*H-r*.6)}}
 function drawCal(){ctx.clearRect(0,0,cv.width,cv.height);const W=cv.width,H=cv.height;
   if(calPts.length===2){ctx.strokeStyle='#ffd54a';ctx.lineWidth=Math.max(3,W/250);ctx.beginPath();ctx.moveTo(calPts[0].x*W,calPts[0].y*H);ctx.lineTo(calPts[1].x*W,calPts[1].y*H);ctx.stroke()}
+  for(let i=0;i+1<tiltPts.length;i+=2){ctx.strokeStyle='#7dd3fc';ctx.lineWidth=Math.max(3,W/250);ctx.beginPath();ctx.moveTo(tiltPts[i].x*W,tiltPts[i].y*H);ctx.lineTo(tiltPts[i+1].x*W,tiltPts[i+1].y*H);ctx.stroke()}
+  tiltPts.forEach(p=>mark(p,'#7dd3fc'));
   calPts.forEach((p,i)=>mark(p,'#ffd54a',String(i+1)));if(refUser)mark(refUser,'#4ade80',_L('مرجع'))}
+// phone tilt: 2 taps on a vertical edge near the middle, or 2 edges, one on each side. A camera that looks down makes vertical edges lean
+// away from the middle, by up to 4 deg at a quarter of the width in GPJATK, so one edge off the middle is refused.
+let tiltPts=[],tiltDeg=0;const TILT=.06;
+function tiltCalc(){const W=cv.width,H=cv.height,L=[];
+  for(let i=0;i+1<tiltPts.length;i+=2){const[a,b]=tiltPts[i].y>tiltPts[i+1].y?[tiltPts[i],tiltPts[i+1]]:[tiltPts[i+1],tiltPts[i]];
+    if((a.y-b.y)*H<.15*H)return{bad:'short'};L.push({x:(a.x+b.x)/2,d:Math.atan2((b.x-a.x)*W,(a.y-b.y)*H)*DEG})}
+  if(!L.length||tiltPts.length%2)return{bad:'more'};
+  let d;if(L.length===1){if(Math.abs(L[0].x-.5)>TILT)return{bad:'off'};d=L[0].d}
+  else{const[p,q2]=L[0].x<L[1].x?L:[L[1],L[0]];if(!(p.x<.5&&q2.x>.5&&q2.x-p.x>.1))return{bad:'side'};d=p.d+(q2.d-p.d)*(.5-p.x)/(q2.x-p.x)}
+  return Math.abs(d)>15?{bad:'big'}:{d}}
+function tiltUpd(){const on=$('tiltOn').checked,m=$('tiltMsg');m.hidden=!on;if(!on)return;const c=tiltCalc();
+  m.textContent=c.d!=null?_L('تمام. ميل الصورة ')+fmt(Math.abs(c.d),1)+_L('°، والأداة هتعدّله في الحساب.'):c.bad==='short'?_L('النقطتين قريبين من بعض. امسح النقط واختار نقطة فوق ونقطة تحت على نفس الحرف.'):c.bad==='off'?_L('الخط ده بعيد عن نص الصورة، والخطوط اللي على الجنب بتبان مايلة حتى لو الموبايل مظبوط. حدد كمان نقطتين على حاجة رأسية في الناحية التانية من الصورة، أو امسح واختار حاجة في النص.'):c.bad==='side'?_L('لازم خط على يمين الصورة وخط على شمالها. امسح النقط وحددهم تاني.'):c.bad==='big'?_L('الميل طلع أكبر من 15°، وده غالباً مش خط رأسي. امسح النقط وحدد تاني.'):_L('دوس على نقطتين، فوق وتحت، على حاجة رأسية وثابتة قريبة من نص الصورة، زي حرف باب أو عمود.')}
+const untilt=(F,W,H,deg)=>{const a=-deg/DEG,c=Math.cos(a),s=Math.sin(a);return F.map(f=>({...f,lm:f.lm.map(p=>{const x=(p.x-.5)*W,y=(p.y-.5)*H;return{...p,x:(x*c-y*s)/W+.5,y:(x*s+y*c)/H+.5}}),w:f.w.map(p=>({...p,x:p.x*c-p.y*s,y:p.x*s+p.y*c}))}))};
 function calMan(){return document.querySelector('input[name=calm]:checked').value==='man'}
 function calUpd(){const man=calMan();$('calDL').hidden=!man;
   $('calMsg').textContent=man?(calPts.length<2?_L('دوس على نقطتين على الأرض على خط مشي الشخص، والمسافة بينهم معروفة (زي شريط متر أو عدد بلاطات). فاضل ')+(2-calPts.length)+'.':_L('تمام. اكتب المسافة بين النقطتين ودوس «ابدأ التحليل». المقاس ده بيبقى دقيق في التصوير من الجنب لو الشخص ماشي على نفس الخط.'))
     :_L('الأداة هتختار لوحدها نقطة ثابتة في الخلفية تقيس منها (عشان تلغي أي حركة للكاميرا)، والمقاس بالمتر هيبقى من طول الشخص. لو عايز، دوس على نقطة ثابتة في الخلفية (زي ركن باب أو بلاطة) وهي تبقى المرجع.');
   drawCal()}
-function calibStep(lbl){calPts=[];refUser=null;calMode=true;cv.style.touchAction='none';$('calp').hidden=false;calUpd();
+function calibStep(lbl){calPts=[];refUser=null;tiltPts=[];tiltDeg=0;$('tiltOn').checked=false;$('tiltOn').disabled=!!lbl||$('viewSel').value==='front';tiltUpd();calMode=true;cv.style.touchAction='none';$('calp').hidden=false;calUpd();
   say((lbl?lbl+'. ':'')+_L('حدد النقطة المرجعية وطريقة تحديد المفاصل، وبعدين دوس «ابدأ التحليل»'));
   $('calp').scrollIntoView({behavior:'smooth',block:'nearest'});
   return new Promise(res=>{$('calGo').onclick=()=>{const man=calMan(),d=+$('calD').value;
     if(man&&calPts.length<2){$('calMsg').textContent=_L('لسه محتاج تدوس على نقطتين على الأرض، أو اختار «أوتوماتيك».');return}
     if(man&&!(d>=10)){$('calMsg').textContent=_L('اكتب المسافة بين النقطتين بالسم.');return}
+    if($('tiltOn').checked){const c=tiltCalc();if(c.d==null){tiltUpd();$('tiltMsg').textContent+=' '+_L('أو شيل علامة تعديل الميل.');return}tiltDeg=c.d}
     calMode=false;zReset();cv.style.touchAction='';$('calp').hidden=true;jmMan=document.querySelector('input[name=jm]:checked').value==='man';
     res(man?{pts:calPts.slice(),cm:d}:null)}})}
 document.querySelectorAll('input[name=calm]').forEach(r=>r.addEventListener('change',()=>{calPts=[];calUpd()}));
-$('calClr').onclick=()=>{calPts=[];refUser=null;calUpd()};
+$('calClr').onclick=()=>{calPts=[];refUser=null;tiltPts=[];tiltUpd();calUpd()};
+$('tiltOn').addEventListener('change',()=>{tiltPts=[];tiltUpd();calUpd()});
 function gray(){const w=fc.width,h=fc.height,d=fx.getImageData(0,0,w,h).data,g=new Float32Array(w*h);for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=d[j]*.3+d[j+1]*.59+d[j+2]*.11;return g}
 function patch(g,w,cx,cy){const p=new Float32Array((2*PR+1)**2);let k=0;for(let y=-PR;y<=PR;y++)for(let x=-PR;x<=PR;x++)p[k++]=g[(cy+y)*w+cx+x];return p}
 function track(g,w,h,tpl,px,py,R){let best=1e18,bx=px,by=py;
@@ -615,7 +636,7 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(
   if(pan){if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)tap=null;if(zm>1){tx=pan.tx+e.clientX-pan.x;ty=pan.ty+e.clientY-pan.y;zApply()}}});
 const edEnd=e=>{ptrs.delete(e.pointerId);
   if(c3Mode&&tap&&ptrs.size===0)c3Tap(cvPt(e));
-  if(calMode&&tap&&ptrs.size===0){const p=cvPt(e);if(calMan()){if(calPts.length>=2)calPts=[];calPts.push({x:p.x,y:p.y})}else refUser={x:p.x,y:p.y};calUpd()}
+  if(calMode&&tap&&ptrs.size===0){const p=cvPt(e);if($('tiltOn').checked&&tiltCalc().d==null&&tiltPts.length<4){tiltPts.push({x:p.x,y:p.y});tiltUpd()}else if(calMan()){if(calPts.length>=2)calPts=[];calPts.push({x:p.x,y:p.y})}else refUser={x:p.x,y:p.y};calUpd()}
   if(ptrs.size<2)pinch=null;if(ptrs.size===0){pan=null;tap=null;if(edDrag!=null){edDrag=null;edInfo()}}};
 cv.addEventListener('pointerup',edEnd);cv.addEventListener('pointercancel',edEnd);
 
@@ -648,11 +669,11 @@ async function finish(){
   const {W,H,dur}=vinfo;
   if(jmMan)await editor();
   const E=applyEdits(raw);frames=E;
-  const st=m3on?{F:E,on:false}:stabilized(E);const A=st.F.map(f=>({...f,w:f.w.map(p=>({...p}))}));
+  const st=m3on?{F:E,on:false}:stabilized(E);const A=(tiltDeg&&!m3on&&$('viewSel').value==='side'?untilt(st.F,W,H,tiltDeg):st.F).map(f=>({...f,w:f.w.map(p=>({...p}))}));
   const hcm=+$('hgt').value;
   if(hcm>=90&&hcm<=220)toHeight(A,hcm);else if(!eng.metric)toMeters(A);
   let c=null;if(cal){const px=Math.hypot((cal.pts[1].x-cal.pts[0].x)*W,(cal.pts[1].y-cal.pts[0].y)*H);if(px>5)c={k:cal.cm/100/px,cm:cal.cm}}
-  res=analyze(A,$('viewSel').value,W,H,dur,hcm,c);res.calib=c;res.stab=st.on;res.E=E;res.nEdits=Object.keys(edits).length;
+  res=analyze(A,$('viewSel').value,W,H,dur,hcm,c);res.calib=c;res.tilt=m3on||$('viewSel').value!=='side'?0:tiltDeg;res.stab=st.on;res.E=E;res.nEdits=Object.keys(edits).length;
   res.idleCut=idleCut;render(res);
   say(_L('خلص التحليل')+(idleCut?_L('. شِلت ')+fmt(idleCut,1)+_L(' ثانية من أول أو آخر الفيديو ماكانش فيها مشي (وقوف، أو حاجة في الكادر اتحسبت جسم غلط)'):''));
   $('play').hidden=false;$('reEdit').hidden=false;
@@ -1397,6 +1418,17 @@ function firstContact(G,t,W,H,hipX,dir,steps,pR,pL){
     const vh=speed(s==='r'?30:29),vt=speed(s==='r'?32:31);
     steps.forEach((st,k)=>{if(st.lead!==s)return;const b=slow(vt,st),a=type[s]==='flat'?slow(vh,st):NaN,x=isNaN(a)?b:isNaN(b)?a:Math.min(a,b);if(!isNaN(x))ix[k]=x})}
   return{ix,type}}
+// step length on an oblique line, side view, height scale only. The body's distance at each moment comes from its size in the picture
+// (idea: Stenum 2024), the walk is taken as one straight line at constant speed on the floor, and each foot place is the point of
+// that line seen at the heel's image position. Focal length: 26 mm equivalent (1x phone camera).
+// GPJATK, even people, oblique walks: error 10.2 -> 4.2 %; straight walks 2.5 -> 2.4 %. A focal length wrong by 30-40 % gives about 7-8 %.
+function depthStep(G,t,W,H,hb,hipX,ev){
+  const fpx=Math.hypot(W,H)/1.66,Lm=RTK*hb/.92*.78,fit=y=>{const n=t.length,mt=t.reduce((a,b)=>a+b,0)/n,my=y.reduce((a,b)=>a+b,0)/n;let u=0,v=0;for(let i=0;i<n;i++){u+=(t[i]-mt)*(y[i]-my);v+=(t[i]-mt)**2}return[u/v,my-u/v*mt]};
+  const[a,b]=fit(G.map(f=>2/((f.lm[27].y+f.lm[28].y-f.lm[11].y-f.lm[12].y)*H))),vz=fpx*Lm*a,z0=fpx*Lm*b;
+  const[vx,x0]=fit(hipX.map((x,i)=>(x*W-W/2)*(vz*t[i]+z0)/fpx)),sp=Math.hypot(vx,vz);
+  const P=ev.map(e=>{const j=e.lead==='l'?29:30,x=G.filter((f,i)=>t[i]>=e.t+.1&&t[i]<=e.t+.25).map(f=>f.lm[j].x*W);if(x.length<3)return NaN;const u=(med(x)-W/2)/fpx;return(u*z0-x0)/(vx-u*vz)*sp});
+  const L=[];for(let i=1;i<ev.length;i++)if(ev[i].lead!==ev[i-1].lead&&ev[i].t-ev[i-1].t<1.5&&!isNaN(P[i]-P[i-1]))L.push(P[i]-P[i-1]);
+  const len=L.length>=3?med(L):NaN;return{len:len>.1&&len<1.3?len:NaN,ang:Math.atan2(Math.abs(vz),Math.abs(vx))*DEG}}
 function analyze(F,view,W,H,dur,hcm,cal){
   const front=view==='front';
   const ok=f=>[23,24,25,26,27,28].every(i=>f.lm[i].v>.5);
@@ -1459,6 +1491,7 @@ function analyze(F,view,W,H,dur,hcm,cal){
     if((cal||rtS)&&t.length>10){const X=hipX.map(x=>x*W*(cal?cal.k:rtScale(G,H,hb))),n=X.length,mt=t.reduce((a,b)=>a+b,0)/n,mx=X.reduce((a,b)=>a+b,0)/n;
       let num=0,den=0;for(let i=0;i<n;i++){num+=(t[i]-mt)*(X[i]-mx);den+=(t[i]-mt)**2}const v=den?Math.abs(num/den):NaN;if(v>0&&v<4)speed=v}
     if(hc&&!isNaN(hc.len))stepLen=hc.len;
+    if(hc&&!cal){const d=depthStep(G,t,W,H,hb,hipX,hc.ev);hc.ang=d.ang;if(!isNaN(d.len))stepLen=hc.len=d.len}
   }
   // stance = the foot is still on the floor (heel or toe not moving in the image)
   const still=(he,to)=>{const sp=[he,to].map(j=>{const x=smooth(G.map(f=>f.lm[j].x*W),1),y=smooth(G.map(f=>f.lm[j].y*H),1);return x.map((_,i)=>i?Math.hypot(x[i]-x[i-1],y[i]-y[i-1])/hp[i]*fps:NaN)});
@@ -1554,7 +1587,7 @@ function analyze(F,view,W,H,dur,hcm,cal){
     if(out.r.length>=2&&out.l.length>=2)mos={r:med(out.r),l:med(out.l),n:out.r.length+out.l.length}}
   const com={mos,vSide:{r:winS('r'),l:winS('l')},vert:stat(win(comH,1)),lat:comX?stat(win(comX,2)):null,h:comH.map(v=>v*100),x:comX?comX.map(v=>v*100):null};
   // ---- sagittal joint-angle curves over the gait cycle, side view only, compared to Winter 1987 [WI87]
-  let curve=null;
+  let curve=null;const thighR={r:NaN,l:NaN};
   if(!front){
     const th=(a,b)=>Math.atan2((b.x-a.x)*W*dir,(b.y-a.y)*H)*DEG; // angle of a->b from straight down, + = forward
     const okv=(f,js)=>js.every(j=>f.lm[j].v>.4);
@@ -1564,16 +1597,17 @@ function analyze(F,view,W,H,dur,hcm,cal){
         hip.push(okv(f,[sh,hp,kn])?th(L[hp],L[kn])-th(L[sh],L[hp]):NaN);
         knee.push(okv(f,[hp,kn,an])?th(L[hp],L[kn])-th(L[kn],L[an]):NaN);
         ankle.push(okv(f,[kn,an,he,to])?Math.atan2(-(L[to].y-L[he].y)*H,(L[to].x-L[he].x)*W*dir)*DEG-th(L[kn],L[an]):NaN)});
-      return{hip:smooth(hip,1),knee:smooth(knee,1),ankle:smooth(ankle,1)}};
+      return{hip:smooth(hip,1),knee:smooth(knee,1),ankle:smooth(ankle,1),thigh:smooth(G.map(f=>okv(f,[hp,kn])?th(f.lm[hp],f.lm[kn]):NaN),1)}};
     const rs=(a,i0,i1)=>{const out=[];for(let k=0;k<=50;k++){const x=i0+(i1-i0)*k/50,lo=Math.floor(x),hi=Math.min(a.length-1,lo+1),fr=x-lo,v=a[lo]*(1-fr)+a[hi]*fr;out.push(v)}return out};
-    const one=s=>{const ic=ex.map((e,k)=>steps[k]&&steps[k].lead===s?fc.ix[k]:-1).filter(i=>i>=0),S=sag(s),cyc={hip:[],knee:[],ankle:[]};
+    const one=s=>{const ic=ex.map((e,k)=>steps[k]&&steps[k].lead===s?fc.ix[k]:-1).filter(i=>i>=0),S=sag(s),cyc={hip:[],knee:[],ankle:[],thigh:[]};
       for(let k=1;k<ic.length;k++){const a=ic[k-1],b=ic[k];if(t[Math.round(b)]-t[Math.round(a)]>2.5||b-a<10)continue;
-        for(const j of['hip','knee','ankle']){const c=rs(S[j],a,b);if(c.filter(v=>isNaN(v)).length<=5)cyc[j].push(c)}}
+        for(const j of['hip','knee','ankle','thigh']){const c=rs(S[j],a,b);if(c.filter(v=>isNaN(v)).length<=5)cyc[j].push(c)}}
       const o={n:cyc.knee.length};for(const j of['hip','knee','ankle'])o[j]=cyc[j].length?Array.from({length:51},(_,k)=>med(cyc[j].map(c=>c[k]))):null;
+      const u=cyc.thigh.length?Array.from({length:51},(_,k)=>med(cyc.thigh.map(c=>c[k]))):[];thighR[s]=u.length&&!u.some(isNaN)?Math.max(...u)-Math.min(...u):NaN;
       return o};
     const r=one('r'),l=one('l');if(r.n||l.n)curve={r,l}}
   const feat={headDown,pdrop,leanS,latRange,hipPk,stPitch,icPitch,hLift,circ,cross,widthW,stepCV,nIv:allIv.length,kLR,lurch,heelRise};
-  return{view,dur,n:F.length,good:G.length,t,kR,kL,
+  return{thighR,view,dur,n:F.length,good:G.length,t,kR,kL,
     kneePk:{r:q(kR,.95),l:q(kL,.95)},kneeMin:{r:q(kR,.05),l:q(kL,.05)},
     fpa:{r:fR,l:fL},steps:steps.length,ev:steps.map(s=>({t:s.t,lead:s.lead})),cadence,hc,rt:rtS,rt2:!!G[0].rt,fc:fc.type,stR,stL,width,stepLen,speed,stance,dsup,ssup,
     com,curve,pelvRange,pelvMean:med(pelv),shouMean:med(shou),latLean:med(lat),fwdLean:med(fwd),arm:{r:aR,l:aL},feat,near:front?null:nearSide(F)};
@@ -1612,6 +1646,8 @@ const SRC={
  MZ21:['Mehdizadeh S, Nabavi H, Sabo A, et al. Concurrent validity of human pose tracking in video for measuring gait parameters in older adults: a preliminary analysis with multiple trackers, viewing angles, and walking directions. J Neuroeng Rehabil 2021;18:139 (temporal valid; step width, margin of stability and variability not)','https://doi.org/10.1186/s12984-021-00933-0'],
  CH25:['Cheng X, Jiao Y, Meiring RM, et al. Reliability and validity of current computer vision based motion capture systems in gait analysis: a systematic review. Gait Posture 2025;120:150–160 (OpenCap MAE 4.1°; 2D hip/knee MAE <5.2°; ankle poor)','https://doi.org/10.1016/j.gaitpost.2025.04.016'],
  GMT:['Keilhauer R, Wang CY, Dübel J, Stricker D, Lorenz M. GaitMoText: a multimodal dataset for clinical gait analysis comprising optical motion capture and textual gait analyses from patients undergoing total knee arthroplasty. Zenodo 2026 (CC BY 4.0). The written 3D description of this tool was compared with its physiotherapists\' texts','https://doi.org/10.5281/zenodo.20843111'],
+ WA22:['Washabaugh EP, Shanmugam TA, Ranganathan R, Krishnan C. Comparing the accuracy of open-source pose estimation methods for measuring gait kinematics. Gait Posture 2022;97:188–95 (thigh against the vertical, same GPJATK data)','https://doi.org/10.1016/j.gaitpost.2022.08.008'],
+ ST24:['Stenum J, Hsu MM, Pantelyat AY, Roemmich RT. Clinical gait analysis using video-based pose estimation: multiple perspectives, clinical populations, and measuring change. PLOS Digit Health 2024;3(3):e0000467 (distance from body size in the picture)','https://doi.org/10.1371/journal.pdig.0000467'],
  GPJ:['Kwolek B, Michalczuk A, Krzeszowski T, et al. Calibrated and synchronized multi-view video and motion capture dataset for evaluation of gait recognition. Multimed Tools Appl 2019;78:32437–65 (GPJATK). This tool was checked against its Vicon data: 152 walks of 32 healthy adults, side camera','https://doi.org/10.1007/s11042-019-07945-y'],
  CG26:['Huang M, Li B, Xu L, et al. A multi-view video dataset for pediatric gait assessment. Sci Data 2026 (ChildGait-MV, CC BY 4.0). This tool\'s side-view patterns were checked against its clinician scores: 841 clips of 143 children, keypoints from another pose model','https://doi.org/10.1038/s41597-026-08907-4'],
  VH26:['von Hacht MW, Sheikhi M, Sehgal B, et al. Individual step and participant mean validation of Gaitly\'s smartphone video-based gait analysis system. Front Rehabil Sci 2026;7:1950206 (vs GAITRite)','https://doi.org/10.3389/fresc.2026.1950206'],
@@ -2019,7 +2055,7 @@ function render(R){VS='ok';
   const sd=Math.abs(R.stR-R.stL)/((R.stR+R.stL)/2)*100;
   const fcat=v=>!(v>0)?'':v<.4?_L('مشي جوّه البيت بس (أقل من 0.4 م/ث)'):v<=.8?_L('مشي محدود برّه البيت (0.4–0.8 م/ث)'):_L('مشي برّه البيت من غير قيود (أكتر من 0.8 م/ث)');
   VS=(front?'nt':'ok');C.push(card(_L('سرعة المشي'),'<div class="pair"><div>'+fmt(R.speed,2)+_L('<small>متر/ثانية</small></div></div>'),rflag(rS)+nTxt(N&&N.speed,_L(' م/ث'),2)+(R.speed>0?_L('<p class="note">التصنيف الوظيفي بالسرعة: ')+fcat(R.speed)+_L(' <a href="#refs" class="ref">[BN19]</a>. التصنيف ده اتعمل على مرضى جلطة كبار، فاستخدمه للكبار بس. والتحسن اللي له معنى بين تحليلين حوالي 0.06 م/ث (صغير) لـ 0.14 م/ث (كبير)، بس خطأ الموبايل ممكن يبقى قريب من كده، فقارن فيديوهات متصوّرة بنفس الطريقة.</p>'):'')+(front?_L('<p class="note">من التصوير من قدّام بتبقى أقل دقة. أدق لو صوّرت من الجنب.</p>'):'')));
-  VS=(front?'nt':R.hc&&!isNaN(R.hc.len)?'ok':'weak');C.push(card(_L('طول الخطوة'),'<div class="pair"><div>'+fmt(R.stepLen*100)+_L('<small>سم</small></div></div>'),rflag(rL)+(N&&N.step?nTxt({...N.step,m:N.step.m*100,sd:N.step.sd*100},_L(' سم'),0,100):'')+(front?'':_L('<p class="note">الرقم ده دقيق لو المشي بعرض الكاميرا بالظبط، ولو مايل بيغلط أكتر.</p>'))+(hcm?'':_L('<p class="note">دخّل طولك عشان الرقم ده يبقى أدق.</p>'))));
+  VS=(front?'nt':R.hc&&!isNaN(R.hc.len)?'ok':'weak');C.push(card(_L('طول الخطوة'),'<div class="pair"><div>'+fmt(R.stepLen*100)+_L('<small>سم</small></div></div>'),rflag(rL)+(N&&N.step?nTxt({...N.step,m:N.step.m*100,sd:N.step.sd*100},_L(' سم'),0,100):'')+(front?'':(R.hc&&!R.calib&&!isNaN(R.hc.ang)?_L('<p class="note">المشي مايل حوالي ')+fmt(R.hc.ang)+_L('° عن عرض الكاميرا، والأداة حسبت حساب الميل. الخطأ حوالي 2.5% في المشي المستقيم و4% في المايل لحد حوالي 30°، بالعدسة العادية 1× <a href="#refs" class="ref">[ST24]</a>.</p>'):_L('<p class="note">الرقم ده دقيق لو المشي بعرض الكاميرا بالظبط، ولو مايل بيغلط أكتر.</p>')))+(hcm?'':_L('<p class="note">دخّل طولك عشان الرقم ده يبقى أدق.</p>'))));
   VS=(front?'nt':'ok');C.push(card(_L('الإيقاع (Cadence)'),'<div class="pair"><div>'+fmt(R.cadence)+_L('<small>خطوة/دقيقة</small></div><div>')+R.steps+_L('<small>خطوة اتحسبت</small></div></div>'),rflag(rC)+(isNaN(sd)?'':flag(sd<=6,_L('زمن الخطوة متساوي بين الرجلين'),_L('خطوة رجل أطول بـ ')+fmt(sd)+'%'))+(R.hc&&!isNaN(R.hc.cad)&&Math.abs(R.hc.cad/R.cadence-1)>.05?flag(false,'',_L('الكادنس من مرور القدمين ومن ملامسة الكعب مختلفين بأكتر من 5%. راجع الفيديو أو صوّر تاني.')):'')+nTxt(N&&N.cad,'')));
   VS=(front?'nt':'ok');lp(_L('سرعة المشي: ')+fmt(R.speed,2)+_L(' م/ث')+nPlain(N&&N.speed,_L(' م/ث'),2)+(R.speed>0&&R.age>=18?_L('؛ التصنيف الوظيفي: ')+fcat(R.speed)+' [BN19]':''));
   VS=(front?'nt':R.hc&&!isNaN(R.hc.len)?'ok':'weak');lp(_L('طول الخطوة: ')+fmt(R.stepLen*100)+_L(' سم')+(N&&N.step?nPlain({...N.step,m:N.step.m*100,sd:N.step.sd*100},_L(' سم'),0,100):''));
@@ -2055,6 +2091,9 @@ function render(R){VS='ok';
   VS='nt';C.push(card(_L('فرد الركبة (أقل انثناء)'),pair(R.kneeMin.r,R.kneeMin.l,'°'),_L('<p class="note">قريب من الصفر يعني الركبة بتتفرد كويس وانت واقف عليها.</p>')));
   VS='nt';lp(_L('أقل انثناء للركبة: يمين ')+dg(R.kneeMin.r)+_L('، شمال ')+dg(R.kneeMin.l));
   VS=(front?'nt':'ok');{const cc=curveCard(R);if(cc){C.push(tagC(cc.html));lp(...cc.lines)}}
+  if(!front&&R.rt2&&(R.thighR.r>0||R.thighR.l>0)){
+    VS='weak';C.push(card(_L('مدى حركة الفخذ (من الخط الرأسي)'),pair(R.thighR.r,R.thighR.l,'°'),_L('<p class="note">الفرق بين أبعد وضع للفخذ لقدّام وأبعد وضع لورا في الدورة، من غير ما ميل الجذع يدخل في الحساب <a href="#refs" class="ref">[WA22]</a>. قصاد المعمل الخطأ حوالي 5°، وغالباً الرقم أقل من الحقيقي بحوالي 4°. مفيش مقارنة بالسن هنا، والرقم مش بيبيّن لو الجذع بيعوّض.</p>')));
+    VS='weak';lp(_L('مدى حركة الفخذ من الخط الرأسي: يمين ')+dg(R.thighR.r)+_L('، شمال ')+dg(R.thighR.l)+' [WA22]')}
   // width, arms, pelvis, trunk
   if(front){
     const rW=rate(R.width,N&&N.width);note(_L('عرض الخطوة'),rW);
@@ -2102,8 +2141,8 @@ function render(R){VS='ok';
   else if(front&&XT()&&P.list.length){const p=P.list[0],d=PAT[p.id];head=(p.level==='high'?_L('الحركة شبه «'):_L('فيه علامات ممكن تكون «'))+d.ar+'»'}
   if(front&&!XT())head=_L('التصوير من قدّام لسه ما اتختبرش صدقه؛ صوّر من الجنب، أو علّم «اعرض المقاييس اللي لسه ما اتأكدش صدقها»');
   $('headline').innerHTML=head;
-  $('meta').textContent=_L('اتحلل ')+fmt(R.dur,1)+_L(' ثانية، ')+R.good+_L(' لقطة واضحة من ')+R.n+_L(' • التصوير ')+(front?_L('من قدّام/ورا'):_L('من الجنب'))+(R.calib?(front?_L(' • النقطتين على الأرض مابيتستخدموش في التصوير من قدّام'):_L(' • المقاس من نقطتين على الأرض (')+R.calib.cm+_L(' سم)')):_L(' • المقاس من طول الجسم'))+(R.stab?_L(' • اتلغت حركة الكاميرا بالنقطة المرجعية'):'')+(R.nEdits?' • '+R.nEdits+_L(' لقطة متصحّحة يدوي'):'')+(N?_L(' • مقارنة بفئة ')+age+_L(' سنة، ')+(sex==='f'?_L('أنثى'):_L('ذكر')):'');
-  $('report').innerHTML=_L('تحليل مشية (')+(front?_L('تصوير من قدّام/ورا'):_L('تصوير من الجنب'))+_L('، ')+fmt(R.dur,1)+_L(' ث')+(N?_L('، السن ')+age+_L('، ')+(sex==='f'?_L('أنثى'):_L('ذكر')):'')+(hcm?_L('، الطول ')+hcm+_L(' سم'):'')+(R.calib&&!front?_L('، المقاس من نقطتين على الأرض ')+R.calib.cm+_L(' سم'):'')+(R.stab?_L('، اتلغت حركة الكاميرا'):'')+(R.nEdits?_L('، ')+R.nEdits+_L(' لقطة متصحّحة يدوي'):'')+')\n'+calcLine(R,front)+lines.join('\n');
+  $('meta').textContent=_L('اتحلل ')+fmt(R.dur,1)+_L(' ثانية، ')+R.good+_L(' لقطة واضحة من ')+R.n+_L(' • التصوير ')+(front?_L('من قدّام/ورا'):_L('من الجنب'))+(R.calib?(front?_L(' • النقطتين على الأرض مابيتستخدموش في التصوير من قدّام'):_L(' • المقاس من نقطتين على الأرض (')+R.calib.cm+_L(' سم)')):_L(' • المقاس من طول الجسم'))+(R.stab?_L(' • اتلغت حركة الكاميرا بالنقطة المرجعية'):'')+(R.tilt?_L(' • اتعدّل ميل الموبايل ')+fmt(Math.abs(R.tilt),1)+'°':'')+(R.nEdits?' • '+R.nEdits+_L(' لقطة متصحّحة يدوي'):'')+(N?_L(' • مقارنة بفئة ')+age+_L(' سنة، ')+(sex==='f'?_L('أنثى'):_L('ذكر')):'');
+  $('report').innerHTML=_L('تحليل مشية (')+(front?_L('تصوير من قدّام/ورا'):_L('تصوير من الجنب'))+_L('، ')+fmt(R.dur,1)+_L(' ث')+(N?_L('، السن ')+age+_L('، ')+(sex==='f'?_L('أنثى'):_L('ذكر')):'')+(hcm?_L('، الطول ')+hcm+_L(' سم'):'')+(R.calib&&!front?_L('، المقاس من نقطتين على الأرض ')+R.calib.cm+_L(' سم'):'')+(R.stab?_L('، اتلغت حركة الكاميرا'):'')+(R.tilt?_L('، اتعدّل ميل الموبايل ')+fmt(Math.abs(R.tilt),1)+'°':'')+(R.nEdits?_L('، ')+R.nEdits+_L(' لقطة متصحّحة يدوي'):'')+')\n'+calcLine(R,front)+lines.join('\n');
   $('res').style.display='block';
   chart(R);
   $('res').scrollIntoView({behavior:'smooth',block:'start'});
